@@ -1,0 +1,60 @@
+@model SmileTech.Models.Odontologo
+
+@{
+    ViewData["Title"] = "Detalle del Odontólogo";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary">Detalle del odontólogo</h2>
+    <p class="text-muted mb-4">Información del profesional registrado.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <dl class="row">
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Nombres completos</dt>
+                <dd class="col-sm-9">@Model.Nombres @Model.Apellidos</dd>
+
+                <dt class="col-sm-3">Documento</dt>
+                <dd class="col-sm-9">@Model.DocumentoIdentidad</dd>
+
+                <dt class="col-sm-3">Colegiatura</dt>
+                <dd class="col-sm-9">@Model.NumeroColegiatura</dd>
+
+                <dt class="col-sm-3">Teléfono</dt>
+                <dd class="col-sm-9">@Model.Telefono</dd>
+
+                <dt class="col-sm-3">Correo</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Especialidad</dt>
+                <dd class="col-sm-9">@Model.Especialidad?.Nombre</dd>
+
+                <dt class="col-sm-3">Fecha de registro</dt>
+                <dd class="col-sm-9">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Activo)
+                    {
+                        <span class="badge bg-success">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactivo</span>
+                    }
+                </dd>
+            </dl>
+
+            <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        </div>
+    </div>
+</div>
+
+  

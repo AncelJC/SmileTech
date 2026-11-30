@@ -1,0 +1,49 @@
+@model SmileTech.Models.HorarioOdontologo
+
+@{
+    ViewData["Title"] = "Desactivar Horario";
+
+    string NombreDia(DayOfWeek dia) => dia switch
+    {
+        DayOfWeek.Sunday => "Domingo",
+        DayOfWeek.Monday => "Lunes",
+        DayOfWeek.Tuesday => "Martes",
+        DayOfWeek.Wednesday => "Miércoles",
+        DayOfWeek.Thursday => "Jueves",
+        DayOfWeek.Friday => "Viernes",
+        DayOfWeek.Saturday => "Sábado",
+        _ => dia.ToString()
+    };
+
+    var nombreOdontologo = Model.Odontologo != null
+        ? $"{Model.Odontologo.Apellidos}, {Model.Odontologo.Nombres}".Trim(' ', ',')
+        : $"Odontólogo #{Model.OdontologoId}";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+    <div class="alert alert-warning mt-3">
+        ¿Estás seguro de que deseas desactivar este horario?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Odontólogo</dt>
+        <dd class="col-sm-9">@nombreOdontologo</dd>
+
+        <dt class="col-sm-3">Día de la semana</dt>
+        <dd class="col-sm-9">@NombreDia(Model.DiaSemana)</dd>
+
+        <dt class="col-sm-3">Hora de inicio</dt>
+        <dd class="col-sm-9">@Model.HoraInicio.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">Hora de fin</dt>
+        <dd class="col-sm-9">@Model.HoraFin.ToString(@"hh\:mm")</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2 mt-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirmar Desactivación</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,46 @@
+@model SmileTech.Models.Odontologo
+
+@{
+    ViewData["Title"] = "Desactivar Odontólogo";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-danger">Desactivar odontólogo</h2>
+    <p class="text-muted mb-4">Confirma la desactivación del profesional.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                ¿Estás seguro de que deseas desactivar a este odontólogo?
+                El registro se conservará en la base de datos.
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-3">Odontólogo</dt>
+                <dd class="col-sm-9">@Model.Nombres @Model.Apellidos</dd>
+
+                <dt class="col-sm-3">Documento</dt>
+                <dd class="col-sm-9">@Model.DocumentoIdentidad</dd>
+
+                <dt class="col-sm-3">Especialidad</dt>
+                <dd class="col-sm-9">@Model.Especialidad?.Nombre</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-person-x"></i> Confirmar desactivación
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+  

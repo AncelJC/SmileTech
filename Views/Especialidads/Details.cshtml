@@ -1,0 +1,200 @@
+@model SmileTech.Models.Especialidad
+
+@{
+    ViewData["Title"] = "Detalle de especialidad";
+    var odontologos = Model?.Odontologos?.ToList() ?? new List<SmileTech.Models.Odontologo>();
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-clipboard2-pulse text-primary me-1"></i>
+                Detalle de especialidad
+            </h2>
+            <p class="text-muted mb-0">
+                Información detallada de la especialidad odontológica.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver al listado
+        </a>
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle me-2 fs-5"></i>
+            <div>No se encontró la información de la especialidad solicitada.</div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- Información principal -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-info-circle text-primary me-2"></i>
+                            Información general
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-4">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
+                                Código de especialidad
+                            </span>
+                            <h4 class="fw-bold text-primary mb-0">
+                                #@Model.Id
+                            </h4>
+                        </div>
+
+                        <hr />
+
+                        <div class="mb-4">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
+                                Nombre
+                            </span>
+                            <h5 class="fw-semibold mb-0">
+                                @Model.Nombre
+                            </h5>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
+                                Descripción
+                            </span>
+                            <p class="mb-0 @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "text-muted fst-italic" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Descripcion)
+                                    ? "No se ha registrado una descripción."
+                                    : Model.Descripcion)
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-2">
+                                Estado
+                            </span>
+
+                            @if (Model.Activo)
+                            {
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Inactivo
+                                </span>
+                            }
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-action="Edit"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-1"></i>
+                                Editar especialidad
+                            </a>
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Volver
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Odontólogos asociados -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-person-badge text-primary me-2"></i>
+                            Odontólogos asociados
+                        </h5>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">
+                            @odontologos.Count
+                        </span>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold text-primary mb-0">
+                                @odontologos.Count
+                            </h2>
+                            <span class="text-muted small">
+                                @(odontologos.Count == 1 ? "Odontólogo registrado" : "Odontólogos registrados")
+                            </span>
+                        </div>
+
+                        @if (odontologos.Any())
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var odontologo in odontologos)
+                                {
+                                    <div class="list-group-item px-0 py-3">
+                                        <div class="d-flex align-items-center justify-content-between gap-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                                                     style="width: 42px; height: 42px;">
+                                                    <i class="bi bi-person fs-5"></i>
+                                                </div>
+
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        @odontologo.Nombres @odontologo.Apellidos
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        CMP: @odontologo.NumeroColegiatura
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            <a asp-controller="Odontologos"
+                                               asp-action="Details"
+                                               asp-route-id="@odontologo.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Ver detalle del odontólogo">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-4">
+                                <i class="bi bi-people text-muted fs-1"></i>
+                                <p class="text-muted mt-2 mb-0">
+                                    No hay odontólogos asociados a esta especialidad.
+                                </p>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>

@@ -1,0 +1,290 @@
+-- =============================================================
+-- STORED PROCEDURES: TRATAMIENTOS Y CATEGORÍAS (SmileTech)
+-- Ejecutar en SQL Server sobre la base del proyecto.
+-- Crea los 11 SP que usa TratamientoRepository y
+-- CategoriaTratamientoRepository, y carga las categorías iniciales.
+-- =============================================================
+
+-- ============================ TRATAMIENTOS ============================
+
+CREATE PROCEDURE [dbo].[sp_listar_tratamiento_paginados]
+(
+    @page     INT = 1,
+    @pageSize INT = 5
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Página actual (columna 7 = nombre de la categoría)
+    SELECT
+        t.[Id],
+        t.[Nombre],
+        ISNULL(t.[Descripcion], N'') AS [Descripcion],
+        t.[CategoriaTratamientoId],
+        t.[Precio],
+        t.[DuracionMinutos],
+        t.[Activo],
+        ISNULL(c.[Nombre], N'Sin categoría') AS [CategoriaNombre]
+    FROM [dbo].[Tratamientos] t
+    LEFT JOIN [dbo].[CategoriaTratamientos] c
+        ON t.[CategoriaTratamientoId] = c.[Id]
+    ORDER BY t.[Id] ASC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[Tratamientos];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_agregar_tratamiento]
+    @Nombre               NVARCHAR(150),
+    @Descripcion          NVARCHAR(MAX),
+    @Precio               DECIMAL(10,2),
+    @DuracionMinutos      INT,
+    @Activo               BIT,
+    @CategoriaTratamientoId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[CategoriaTratamientos] WHERE [Id] = @CategoriaTratamientoId)
+    BEGIN
+        ;THROW 50001, 'La categoría de tratamiento indicada no existe.', 1;
+    END;
+
+    INSERT INTO [dbo].[Tratamientos]
+    (
+        [Nombre],
+        [Descripcion],
+        [CategoriaTratamientoId],
+        [Precio],
+        [DuracionMinutos],
+        [Activo]
+    )
+    VALUES
+    (
+        @Nombre,
+        @Descripcion,
+        @CategoriaTratamientoId,
+        @Precio,
+        @DuracionMinutos,
+        @Activo
+    );
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_obtener_id_tratamiento]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        t.[Id],
+        t.[Nombre],
+        t.[Descripcion],
+        t.[Precio],
+        t.[DuracionMinutos],
+        t.[Activo],
+        t.[CategoriaTratamientoId]
+    FROM [dbo].[Tratamientos] t
+    WHERE t.[Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_editar_tratamiento]
+    @Id                   INT,
+    @Nombre               NVARCHAR(150),
+    @Descripcion          NVARCHAR(MAX),
+    @Precio               DECIMAL(10,2),
+    @DuracionMinutos      INT,
+    @Activo               BIT,
+    @CategoriaTratamientoId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[CategoriaTratamientos] WHERE [Id] = @CategoriaTratamientoId)
+    BEGIN
+        ;THROW 50001, 'La categoría de tratamiento indicada no existe.', 1;
+    END;
+
+    UPDATE [dbo].[Tratamientos]
+    SET
+        [Nombre]                = @Nombre,
+        [Descripcion]           = @Descripcion,
+        [Precio]                = @Precio,
+        [DuracionMinutos]       = @DuracionMinutos,
+        [Activo]                = @Activo,
+        [CategoriaTratamientoId] = @CategoriaTratamientoId
+    WHERE [Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_eliminar_tratamiento]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Tratamientos]
+    WHERE [Id] = @Id;
+END;
+GO
+
+-- ====================== CATEGORÍAS DE TRATAMIENTO ======================
+
+CREATE PROCEDURE [dbo].[sp_listar_categoriaTratamiento_paginados]
+(
+    @page     INT = 1,
+    @pageSize INT = 5
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Página actual
+    SELECT
+        c.[Id],
+        c.[Nombre],
+        ISNULL(c.[Descripcion], N'') AS [Descripcion],
+        c.[Activo]
+    FROM [dbo].[CategoriaTratamientos] c
+    ORDER BY c.[Id] ASC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[CategoriaTratamientos];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_agregar_categoriaTratamiento]
+    @Nombre      NVARCHAR(100),
+    @Descripcion NVARCHAR(MAX),
+    @Activo      BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO [dbo].[CategoriaTratamientos]
+    (
+        [Nombre],
+        [Descripcion],
+        [Activo]
+    )
+    VALUES
+    (
+        @Nombre,
+        @Descripcion,
+        @Activo
+    );
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_obtener_id_categoriaTratamiento]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        c.[Id],
+        c.[Nombre],
+        c.[Descripcion],
+        c.[Activo]
+    FROM [dbo].[CategoriaTratamientos] c
+    WHERE c.[Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_editar_categoriaTratamiento]
+    @Id          INT,
+    @Nombre      NVARCHAR(100),
+    @Descripcion NVARCHAR(MAX),
+    @Activo      BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE [dbo].[CategoriaTratamientos]
+    SET
+        [Nombre]      = @Nombre,
+        [Descripcion] = @Descripcion,
+        [Activo]      = @Activo
+    WHERE [Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_eliminar_categoriaTratamiento]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[CategoriaTratamientos]
+    WHERE [Id] = @Id;
+END;
+GO
+
+
+-- Lista simple (para los combos de Tratamiento/Create y Edit)
+CREATE PROCEDURE [dbo].[sp_listar_categoriatratamiento]
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        c.[Id],
+        c.[Nombre],
+        ISNULL(c.[Descripcion], N'') AS [Descripcion],
+        c.[Activo]
+    FROM [dbo].[CategoriaTratamientos] c
+    WHERE c.[Activo] = 1
+    ORDER BY c.[Nombre] ASC;
+END;
+GO
+
+
+-- =============================================================
+-- CARGA INICIAL DE CATEGORÍAS DE TRATAMIENTO
+-- Solo inserta las que todavía no existan (se puede reejecutar)
+-- =============================================================
+INSERT INTO [dbo].[CategoriaTratamientos] ([Nombre], [Descripcion], [Activo])
+SELECT v.[Nombre], v.[Descripcion], 1
+FROM (VALUES
+    (N'Prevención y Limpieza', N'Limpieza dental, flúor y controles preventivos'),
+    (N'Operatoria Dental',     N'Restauraciones o empastes con resina y amalgama'),
+    (N'Endodoncia',            N'Tratamientos de conducto y sus retratamientos'),
+    (N'Periodoncia',           N'Tratamiento de encías y tejidos de soporte'),
+    (N'Ortodoncia',            N'Brackets, alineadores y corrección de la mordida'),
+    (N'Prostodoncia',          N'Prótesis, coronas, puentes y rehabilitación'),
+    (N'Cirugía Oral',          N'Extracciones simples y terceros molares'),
+    (N'Odontopediatría',       N'Atención dental infantil')
+) AS v([Nombre], [Descripcion])
+WHERE NOT EXISTS (
+    SELECT 1 FROM [dbo].[CategoriaTratamientos] c WHERE c.[Nombre] = v.[Nombre]
+);
+GO

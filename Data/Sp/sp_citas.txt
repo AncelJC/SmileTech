@@ -1,0 +1,302 @@
+-- =============================================================
+-- STORED PROCEDURES: CITAS  (Clinica Dental SmileTech)
+-- Ejecutar en SQL Server sobre la base del proyecto
+-- =============================================================
+
+CREATE PROCEDURE [dbo].[sp_listar_citas]
+    @Estado        NVARCHAR(20) = NULL,
+    @PacienteId    INT = NULL,
+    @OdontologoId  INT = NULL,
+    @SoloActivos   BIT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        c.[Id],
+        c.[PacienteId],
+        p.[Nombres] + N' ' + p.[Apellidos] AS [NombrePaciente],
+        c.[OdontologoId],
+        o.[Nombres] + N' ' + o.[Apellidos] AS [NombreOdontologo],
+        e.[Nombre] AS [NombreEspecialidad],
+        c.[FechaHora],
+        c.[DuracionMinutos],
+        c.[Estado],
+        c.[Motivo],
+        c.[Observaciones],
+        c.[FechaCreacion],
+        c.[FechaModificacion],
+        c.[Activo]
+    FROM [dbo].[Citas] c
+    INNER JOIN [dbo].[Pacientes] p
+        ON c.[PacienteId] = p.[Id]
+    INNER JOIN [dbo].[Odontologos] o
+        ON c.[OdontologoId] = o.[Id]
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE (@Estado IS NULL OR c.[Estado] = @Estado)
+      AND (@PacienteId IS NULL OR c.[PacienteId] = @PacienteId)
+      AND (@OdontologoId IS NULL OR c.[OdontologoId] = @OdontologoId)
+      AND (@SoloActivos IS NULL OR c.[Activo] = @SoloActivos)
+    ORDER BY c.[FechaHora] DESC;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_listarPaginados_citas]
+(
+    @pageSize      INT = 5,
+    @page          INT = 1,
+    @Estado        NVARCHAR(20) = NULL,
+    @PacienteId    INT = NULL,
+    @OdontologoId  INT = NULL,
+    @SoloActivos   BIT = NULL,
+    @Buscar        NVARCHAR(100) = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Página actual
+    SELECT
+        c.[Id],
+        c.[PacienteId],
+        p.[Nombres] + N' ' + p.[Apellidos] AS [NombrePaciente],
+        c.[OdontologoId],
+        o.[Nombres] + N' ' + o.[Apellidos] AS [NombreOdontologo],
+        e.[Nombre] AS [NombreEspecialidad],
+        c.[FechaHora],
+        c.[DuracionMinutos],
+        c.[Estado],
+        c.[Motivo],
+        c.[Observaciones],
+        c.[FechaCreacion],
+        c.[FechaModificacion],
+        c.[Activo]
+    FROM [dbo].[Citas] c
+    INNER JOIN [dbo].[Pacientes] p
+        ON c.[PacienteId] = p.[Id]
+    INNER JOIN [dbo].[Odontologos] o
+        ON c.[OdontologoId] = o.[Id]
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE (@Estado IS NULL OR c.[Estado] = @Estado)
+      AND (@PacienteId IS NULL OR c.[PacienteId] = @PacienteId)
+      AND (@OdontologoId IS NULL OR c.[OdontologoId] = @OdontologoId)
+      AND (@SoloActivos IS NULL OR c.[Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR p.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR p.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR p.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR o.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR o.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR c.[Motivo] LIKE N'%' + @Buscar + N'%'
+            OR c.[Estado] LIKE N'%' + @Buscar + N'%'
+          )
+    ORDER BY c.[FechaHora] DESC, c.[Id] DESC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros filtrados
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[Citas] c
+    INNER JOIN [dbo].[Pacientes] p
+        ON c.[PacienteId] = p.[Id]
+    INNER JOIN [dbo].[Odontologos] o
+        ON c.[OdontologoId] = o.[Id]
+    WHERE (@Estado IS NULL OR c.[Estado] = @Estado)
+      AND (@PacienteId IS NULL OR c.[PacienteId] = @PacienteId)
+      AND (@OdontologoId IS NULL OR c.[OdontologoId] = @OdontologoId)
+      AND (@SoloActivos IS NULL OR c.[Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR p.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR p.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR p.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR o.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR o.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR c.[Motivo] LIKE N'%' + @Buscar + N'%'
+            OR c.[Estado] LIKE N'%' + @Buscar + N'%'
+          );
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_obtenerPorId_citas]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        c.[Id],
+        c.[PacienteId],
+        p.[Nombres] + N' ' + p.[Apellidos] AS [NombrePaciente],
+        c.[OdontologoId],
+        o.[Nombres] + N' ' + o.[Apellidos] AS [NombreOdontologo],
+        e.[Nombre] AS [NombreEspecialidad],
+        c.[FechaHora],
+        c.[DuracionMinutos],
+        c.[Estado],
+        c.[Motivo],
+        c.[Observaciones],
+        c.[FechaCreacion],
+        c.[FechaModificacion],
+        c.[Activo]
+    FROM [dbo].[Citas] c
+    INNER JOIN [dbo].[Pacientes] p
+        ON c.[PacienteId] = p.[Id]
+    INNER JOIN [dbo].[Odontologos] o
+        ON c.[OdontologoId] = o.[Id]
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE c.[Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_insertar_citas]
+    @PacienteId        INT,
+    @OdontologoId      INT,
+    @FechaHora         DATETIME2(7),
+    @DuracionMinutos   INT = 30,
+    @Estado            NVARCHAR(20) = N'Pendiente',
+    @Motivo            NVARCHAR(MAX),
+    @Observaciones     NVARCHAR(MAX) = NULL,
+    @Activo            BIT = 1,
+    @FechaCreacion     DATETIME2(7) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [Id] = @PacienteId)
+    BEGIN
+        ;THROW 50001, 'El paciente indicado no existe.', 1;
+    END;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Odontologos] WHERE [Id] = @OdontologoId)
+    BEGIN
+        ;THROW 50002, 'El odontólogo indicado no existe.', 1;
+    END;
+
+    -- Evita que un odontólogo tenga dos citas que se traslapen
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Citas]
+        WHERE [OdontologoId] = @OdontologoId
+          AND [Activo] = 1
+          AND [Estado] NOT IN (N'Cancelada', N'NoAsistio')
+          AND @FechaHora < DATEADD(MINUTE, [DuracionMinutos], [FechaHora])
+          AND [FechaHora] < DATEADD(MINUTE, @DuracionMinutos, @FechaHora)
+    )
+    BEGIN
+        ;THROW 50003, 'El odontólogo ya tiene una cita en ese horario.', 1;
+    END;
+
+    INSERT INTO [dbo].[Citas]
+    (
+        [PacienteId],
+        [OdontologoId],
+        [FechaHora],
+        [DuracionMinutos],
+        [Estado],
+        [Motivo],
+        [Observaciones],
+        [FechaCreacion],
+        [Activo]
+    )
+    VALUES
+    (
+        @PacienteId,
+        @OdontologoId,
+        @FechaHora,
+        @DuracionMinutos,
+        ISNULL(@Estado, N'Pendiente'),
+        @Motivo,
+        @Observaciones,
+        ISNULL(@FechaCreacion, SYSUTCDATETIME()),
+        @Activo
+    );
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS [Id];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_actualizar_citas]
+    @Id                INT,
+    @PacienteId        INT,
+    @OdontologoId      INT,
+    @FechaHora         DATETIME2(7),
+    @DuracionMinutos   INT = 30,
+    @Estado            NVARCHAR(20),
+    @Motivo            NVARCHAR(MAX),
+    @Observaciones     NVARCHAR(MAX) = NULL,
+    @Activo            BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [Id] = @PacienteId)
+    BEGIN
+        ;THROW 50001, 'El paciente indicado no existe.', 1;
+    END;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Odontologos] WHERE [Id] = @OdontologoId)
+    BEGIN
+        ;THROW 50002, 'El odontólogo indicado no existe.', 1;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Citas]
+        WHERE [OdontologoId] = @OdontologoId
+          AND [Id] <> @Id
+          AND [Activo] = 1
+          AND [Estado] NOT IN (N'Cancelada', N'NoAsistio')
+          AND @FechaHora < DATEADD(MINUTE, [DuracionMinutos], [FechaHora])
+          AND [FechaHora] < DATEADD(MINUTE, @DuracionMinutos, @FechaHora)
+    )
+    BEGIN
+        ;THROW 50003, 'El odontólogo ya tiene otra cita en ese horario.', 1;
+    END;
+
+    UPDATE [dbo].[Citas]
+    SET
+        [PacienteId]        = @PacienteId,
+        [OdontologoId]      = @OdontologoId,
+        [FechaHora]         = @FechaHora,
+        [DuracionMinutos]   = @DuracionMinutos,
+        [Estado]            = @Estado,
+        [Motivo]            = @Motivo,
+        [Observaciones]     = @Observaciones,
+        [FechaModificacion] = SYSUTCDATETIME(),
+        [Activo]            = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_cambiarEstado_citas]
+    @Id     INT,
+    @Estado NVARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE [dbo].[Citas]
+    SET [Estado] = @Estado,
+        [FechaModificacion] = SYSUTCDATETIME()
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO

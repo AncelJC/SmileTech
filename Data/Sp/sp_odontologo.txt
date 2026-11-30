@@ -1,0 +1,248 @@
+CREATE PROCEDURE [dbo].[sp_listar_dontologos]
+    @SoloActivos    BIT = NULL,
+    @EspecialidadId INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        o.[Id],
+        o.[Nombres],
+        o.[Apellidos],
+        o.[DocumentoIdentidad],
+        o.[NumeroColegiatura],
+        o.[Telefono],
+        o.[Email],
+        o.[EspecialidadId],
+        e.[Nombre] AS [NombreEspecialidad],
+        o.[Activo],
+        o.[FechaRegistro]
+    FROM [dbo].[Odontologos] o
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE (@SoloActivos IS NULL OR o.[Activo] = @SoloActivos)
+      AND (@EspecialidadId IS NULL OR o.[EspecialidadId] = @EspecialidadId)
+    ORDER BY o.[Apellidos] ASC, o.[Nombres] ASC;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_listarPaginados_odontologos]
+(
+    @pageSize       INT = 5,
+    @page           INT = 1,
+    @SoloActivos    BIT = NULL,
+    @EspecialidadId INT = NULL,
+    @Buscar         NVARCHAR(100) = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Página actual
+    SELECT
+        o.[Id],
+        o.[Nombres],
+        o.[Apellidos],
+        o.[DocumentoIdentidad],
+        o.[NumeroColegiatura],
+        o.[Telefono],
+        o.[Email],
+        o.[EspecialidadId],
+        e.[Nombre] AS [NombreEspecialidad],
+        o.[Activo],
+        o.[FechaRegistro]
+    FROM [dbo].[Odontologos] o
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE (@SoloActivos IS NULL OR o.[Activo] = @SoloActivos)
+      AND (@EspecialidadId IS NULL OR o.[EspecialidadId] = @EspecialidadId)
+      AND (
+            @Buscar IS NULL
+            OR o.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR o.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR o.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR o.[NumeroColegiatura] LIKE N'%' + @Buscar + N'%'
+            OR e.[Nombre] LIKE N'%' + @Buscar + N'%'
+          )
+    ORDER BY o.[Apellidos] ASC, o.[Nombres] ASC, o.[Id] ASC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros filtrados
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[Odontologos] o
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE (@SoloActivos IS NULL OR o.[Activo] = @SoloActivos)
+      AND (@EspecialidadId IS NULL OR o.[EspecialidadId] = @EspecialidadId)
+      AND (
+            @Buscar IS NULL
+            OR o.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR o.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR o.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR o.[NumeroColegiatura] LIKE N'%' + @Buscar + N'%'
+            OR e.[Nombre] LIKE N'%' + @Buscar + N'%'
+          );
+END;
+GO
+
+CREATE PROCEDURE [dbo].[sp_obtenerPorId_odontologos]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        o.[Id],
+        o.[Nombres],
+        o.[Apellidos],
+        o.[DocumentoIdentidad],
+        o.[NumeroColegiatura],
+        o.[Telefono],
+        o.[Email],
+        o.[EspecialidadId],
+        e.[Nombre] AS [NombreEspecialidad],
+        o.[Activo],
+        o.[FechaRegistro]
+    FROM [dbo].[Odontologos] o
+    INNER JOIN [dbo].[Especialidades] e
+        ON o.[EspecialidadId] = e.[Id]
+    WHERE o.[Id] = @Id;
+END;
+GO
+
+CREATE PROCEDURE [dbo].[sp_insertar_odontologos]
+    @Nombres            NVARCHAR(100),
+    @Apellidos          NVARCHAR(100),
+    @DocumentoIdentidad NVARCHAR(20),
+    @NumeroColegiatura  NVARCHAR(50),
+    @Telefono           NVARCHAR(20) = N'',
+    @Email              NVARCHAR(150) = N'',
+    @EspecialidadId     INT,
+    @Activo             BIT = 1,
+    @FechaRegistro      DATETIME2(7) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Especialidades] WHERE [Id] = @EspecialidadId)
+    BEGIN
+        ;THROW 50001, 'La especialidad indicada no existe.', 1;
+    END;
+
+    IF EXISTS (SELECT 1 FROM [dbo].[Odontologos] WHERE [DocumentoIdentidad] = @DocumentoIdentidad)
+    BEGIN
+        ;THROW 50002, 'Ya existe un odontólogo registrado con ese documento de identidad.', 1;
+    END;
+
+    IF EXISTS (SELECT 1 FROM [dbo].[Odontologos] WHERE [NumeroColegiatura] = @NumeroColegiatura)
+    BEGIN
+        ;THROW 50003, 'Ya existe un odontólogo registrado con ese número de colegiatura.', 1;
+    END;
+
+    INSERT INTO [dbo].[Odontologos]
+    (
+        [Nombres],
+        [Apellidos],
+        [DocumentoIdentidad],
+        [NumeroColegiatura],
+        [Telefono],
+        [Email],
+        [EspecialidadId],
+        [Activo],
+        [FechaRegistro]
+    )
+    VALUES
+    (
+        @Nombres,
+        @Apellidos,
+        @DocumentoIdentidad,
+        @NumeroColegiatura,
+        ISNULL(@Telefono, N''),
+        ISNULL(@Email, N''),
+        @EspecialidadId,
+        @Activo,
+        ISNULL(@FechaRegistro, SYSUTCDATETIME())
+    );
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS [Id];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_actualizar_odontologos]
+    @Id                 INT,
+    @Nombres            NVARCHAR(100),
+    @Apellidos          NVARCHAR(100),
+    @DocumentoIdentidad NVARCHAR(20),
+    @NumeroColegiatura  NVARCHAR(50),
+    @Telefono           NVARCHAR(20) = N'',
+    @Email              NVARCHAR(150) = N'',
+    @EspecialidadId     INT,
+    @Activo             BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Especialidades] WHERE [Id] = @EspecialidadId)
+    BEGIN
+        ;THROW 50001, 'La especialidad indicada no existe.', 1;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Odontologos]
+        WHERE [DocumentoIdentidad] = @DocumentoIdentidad
+          AND [Id] <> @Id
+    )
+    BEGIN
+        ;THROW 50002, 'Ya existe otro odontólogo con ese documento de identidad.', 1;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Odontologos]
+        WHERE [NumeroColegiatura] = @NumeroColegiatura
+          AND [Id] <> @Id
+    )
+    BEGIN
+        ;THROW 50003, 'Ya existe otro odontólogo con ese número de colegiatura.', 1;
+    END;
+
+    UPDATE [dbo].[Odontologos]
+    SET
+        [Nombres]            = @Nombres,
+        [Apellidos]          = @Apellidos,
+        [DocumentoIdentidad] = @DocumentoIdentidad,
+        [NumeroColegiatura]  = @NumeroColegiatura,
+        [Telefono]           = ISNULL(@Telefono, N''),
+        [Email]              = ISNULL(@Email, N''),
+        [EspecialidadId]     = @EspecialidadId,
+        [Activo]             = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_cambiarEstado_odontologos]
+    @Id     INT,
+    @Activo BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE [dbo].[Odontologos]
+    SET [Activo] = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO

@@ -1,0 +1,71 @@
+@model SmileTech.Models.Paciente
+
+@{
+    ViewData["Title"] = "Detalle del Paciente";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary">Detalle del paciente</h2>
+    <p class="text-muted mb-4">Información del paciente registrado.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <dl class="row">
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Nombres completos</dt>
+                <dd class="col-sm-9">@Model.Nombres @Model.Apellidos</dd>
+
+                <dt class="col-sm-3">Documento</dt>
+                <dd class="col-sm-9">@Model.DocumentoIdentidad</dd>
+
+                <dt class="col-sm-3">Fecha de nacimiento</dt>
+                <dd class="col-sm-9">@Model.FechaNacimiento.ToString("dd/MM/yyyy")</dd>
+
+                <dt class="col-sm-3">Sexo</dt>
+                <dd class="col-sm-9">
+                    @(Model.Sexo == "M" ? "Masculino" : Model.Sexo == "F" ? "Femenino" : Model.Sexo)
+                </dd>
+
+                <dt class="col-sm-3">Teléfono</dt>
+                <dd class="col-sm-9">@Model.Telefono</dd>
+
+                <dt class="col-sm-3">Correo</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Dirección</dt>
+                <dd class="col-sm-9">@Model.Direccion</dd>
+
+                <dt class="col-sm-3">Ocupación</dt>
+                <dd class="col-sm-9">@Model.Ocupacion</dd>
+
+                <dt class="col-sm-3">Contacto de emergencia</dt>
+                <dd class="col-sm-9">
+                    @Model.ContactoEmergencia (@Model.TelefonoEmergencia)
+                </dd>
+
+                <dt class="col-sm-3">Fecha de registro</dt>
+                <dd class="col-sm-9">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Activo)
+                    {
+                        <span class="badge bg-success">Activo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactivo</span>
+                    }
+                </dd>
+            </dl>
+
+            <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        </div>
+    </div>
+</div>

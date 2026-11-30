@@ -1,0 +1,255 @@
+-- =============================================================
+-- STORED PROCEDURES: PACIENTES  (Clinica Dental SmileTech)
+-- Ejecutar en SQL Server sobre la base del proyecto
+-- =============================================================
+
+CREATE PROCEDURE [dbo].[sp_listar_pacientes]
+    @SoloActivos BIT = NULL,
+    @Buscar      NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        p.[Id],
+        p.[Nombres],
+        p.[Apellidos],
+        p.[DocumentoIdentidad],
+        p.[FechaNacimiento],
+        p.[Sexo],
+        p.[Direccion],
+        p.[Telefono],
+        p.[Email],
+        p.[Ocupacion],
+        p.[ContactoEmergencia],
+        p.[TelefonoEmergencia],
+        p.[Activo],
+        p.[FechaRegistro]
+    FROM [dbo].[Pacientes] p
+    WHERE (@SoloActivos IS NULL OR p.[Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR p.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR p.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR p.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR p.[Telefono] LIKE N'%' + @Buscar + N'%'
+            OR p.[Email] LIKE N'%' + @Buscar + N'%'
+          )
+    ORDER BY p.[Apellidos] ASC, p.[Nombres] ASC;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_listarPaginados_pacientes]
+(
+    @pageSize   INT = 5,
+    @page       INT = 1,
+    @SoloActivos BIT = NULL,
+    @Buscar     NVARCHAR(100) = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Página actual
+    SELECT
+        p.[Id],
+        p.[Nombres],
+        p.[Apellidos],
+        p.[DocumentoIdentidad],
+        p.[FechaNacimiento],
+        p.[Sexo],
+        p.[Direccion],
+        p.[Telefono],
+        p.[Email],
+        p.[Ocupacion],
+        p.[ContactoEmergencia],
+        p.[TelefonoEmergencia],
+        p.[Activo],
+        p.[FechaRegistro]
+    FROM [dbo].[Pacientes] p
+    WHERE (@SoloActivos IS NULL OR p.[Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR p.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR p.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR p.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR p.[Telefono] LIKE N'%' + @Buscar + N'%'
+            OR p.[Email] LIKE N'%' + @Buscar + N'%'
+          )
+    ORDER BY p.[Apellidos] ASC, p.[Nombres] ASC, p.[Id] ASC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros filtrados
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[Pacientes] p
+    WHERE (@SoloActivos IS NULL OR p.[Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR p.[Nombres] LIKE N'%' + @Buscar + N'%'
+            OR p.[Apellidos] LIKE N'%' + @Buscar + N'%'
+            OR p.[DocumentoIdentidad] LIKE N'%' + @Buscar + N'%'
+            OR p.[Telefono] LIKE N'%' + @Buscar + N'%'
+            OR p.[Email] LIKE N'%' + @Buscar + N'%'
+          );
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_obtenerPorId_pacientes]
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        p.[Id],
+        p.[Nombres],
+        p.[Apellidos],
+        p.[DocumentoIdentidad],
+        p.[FechaNacimiento],
+        p.[Sexo],
+        p.[Direccion],
+        p.[Telefono],
+        p.[Email],
+        p.[Ocupacion],
+        p.[ContactoEmergencia],
+        p.[TelefonoEmergencia],
+        p.[Activo],
+        p.[FechaRegistro]
+    FROM [dbo].[Pacientes] p
+    WHERE p.[Id] = @Id;
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_insertar_pacientes]
+    @Nombres             NVARCHAR(100),
+    @Apellidos           NVARCHAR(100),
+    @DocumentoIdentidad  NVARCHAR(20),
+    @FechaNacimiento     DATETIME2(7),
+    @Sexo                NVARCHAR(20) = N'',
+    @Direccion           NVARCHAR(200) = N'',
+    @Telefono            NVARCHAR(20) = N'',
+    @Email               NVARCHAR(150) = N'',
+    @Ocupacion           NVARCHAR(100) = N'',
+    @ContactoEmergencia  NVARCHAR(100) = N'',
+    @TelefonoEmergencia  NVARCHAR(20) = N'',
+    @Activo              BIT = 1,
+    @FechaRegistro       DATETIME2(7) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [DocumentoIdentidad] = @DocumentoIdentidad)
+    BEGIN
+        ;THROW 50001, 'Ya existe un paciente registrado con ese documento de identidad.', 1;
+    END;
+
+    INSERT INTO [dbo].[Pacientes]
+    (
+        [Nombres],
+        [Apellidos],
+        [DocumentoIdentidad],
+        [FechaNacimiento],
+        [Sexo],
+        [Direccion],
+        [Telefono],
+        [Email],
+        [Ocupacion],
+        [ContactoEmergencia],
+        [TelefonoEmergencia],
+        [Activo],
+        [FechaRegistro]
+    )
+    VALUES
+    (
+        @Nombres,
+        @Apellidos,
+        @DocumentoIdentidad,
+        @FechaNacimiento,
+        ISNULL(@Sexo, N''),
+        ISNULL(@Direccion, N''),
+        ISNULL(@Telefono, N''),
+        ISNULL(@Email, N''),
+        ISNULL(@Ocupacion, N''),
+        ISNULL(@ContactoEmergencia, N''),
+        ISNULL(@TelefonoEmergencia, N''),
+        @Activo,
+        ISNULL(@FechaRegistro, SYSUTCDATETIME())
+    );
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS [Id];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_actualizar_pacientes]
+    @Id                  INT,
+    @Nombres             NVARCHAR(100),
+    @Apellidos           NVARCHAR(100),
+    @DocumentoIdentidad  NVARCHAR(20),
+    @FechaNacimiento     DATETIME2(7),
+    @Sexo                NVARCHAR(20) = N'',
+    @Direccion           NVARCHAR(200) = N'',
+    @Telefono            NVARCHAR(20) = N'',
+    @Email               NVARCHAR(150) = N'',
+    @Ocupacion           NVARCHAR(100) = N'',
+    @ContactoEmergencia  NVARCHAR(100) = N'',
+    @TelefonoEmergencia  NVARCHAR(20) = N'',
+    @Activo              BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[Pacientes]
+        WHERE [DocumentoIdentidad] = @DocumentoIdentidad
+          AND [Id] <> @Id
+    )
+    BEGIN
+        ;THROW 50001, 'Ya existe otro paciente con ese documento de identidad.', 1;
+    END;
+
+    UPDATE [dbo].[Pacientes]
+    SET
+        [Nombres]             = @Nombres,
+        [Apellidos]           = @Apellidos,
+        [DocumentoIdentidad]  = @DocumentoIdentidad,
+        [FechaNacimiento]     = @FechaNacimiento,
+        [Sexo]                = ISNULL(@Sexo, N''),
+        [Direccion]           = ISNULL(@Direccion, N''),
+        [Telefono]            = ISNULL(@Telefono, N''),
+        [Email]               = ISNULL(@Email, N''),
+        [Ocupacion]           = ISNULL(@Ocupacion, N''),
+        [ContactoEmergencia]  = ISNULL(@ContactoEmergencia, N''),
+        [TelefonoEmergencia]  = ISNULL(@TelefonoEmergencia, N''),
+        [Activo]              = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_cambiarEstado_pacientes]
+    @Id     INT,
+    @Activo BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE [dbo].[Pacientes]
+    SET [Activo] = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+GO

@@ -1,0 +1,130 @@
+CREATE PROCEDURE sp_agregar_especialdad
+(
+	@Nombre NVARCHAR(100) = NULL,
+	@Descripcion NVARCHAR(255) = NULL,
+	@Activo BIT = NULL
+)
+AS
+	INSERT INTO Especialidades(
+		Nombre,
+		Descripcion,
+		Activo
+	)
+	VALUES 
+	(
+		@Nombre,
+		@Descripcion,
+		@Activo
+	)
+
+CREATE PROCEDURE sp_agregar_especialdad
+(
+	@Nombre NVARCHAR(100) = NULL,
+	@Descripcion NVARCHAR(255) = NULL,
+	@Activo BIT = NULL
+)
+AS
+	INSERT INTO Especialidades(
+		Nombre,
+		Descripcion,
+		Activo
+	)
+	VALUES 
+	(
+		@Nombre,
+		@Descripcion,
+		@Activo
+	)
+
+
+CREATE PROCEDURE sp_cambiarEstado_especialdad
+    @Id     INT,
+    @Activo BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE [dbo].[Especialidades]
+    SET [Activo] = @Activo
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+
+
+CREATE PROCEDURE sp_eliminar_especialdad    
+@Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM [dbo].[Especialidades]
+    WHERE [Id] = @Id;
+
+    SELECT @@ROWCOUNT AS [FilasAfectadas];
+END;
+
+CREATE PROCEDURE sp_listar_especialdad
+AS
+BEGIN
+	SELECT * FROM Especialidad
+END
+
+CREATE PROCEDURE [dbo].[sp_listar_especialdad_paginados]
+(
+    @pageSize    INT = 5,
+    @page        INT = 1,
+    @SoloActivos BIT = NULL,
+    @Buscar      NVARCHAR(100) = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @page < 1 SET @page = 1;
+    IF @pageSize < 1 SET @pageSize = 5;
+
+    DECLARE @inicio INT = (@page - 1) * @pageSize;
+
+    -- 1. Registros de la página solicitada
+    SELECT
+        [Id],
+        [Nombre],
+        [Descripcion],
+        [Activo]
+    FROM [dbo].[Especialidades]
+    WHERE (@SoloActivos IS NULL OR [Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR [Nombre] LIKE N'%' + @Buscar + N'%'
+            OR [Descripcion] LIKE N'%' + @Buscar + N'%'
+          )
+    ORDER BY [Nombre] ASC, [Id] ASC
+    OFFSET @inicio ROWS
+    FETCH NEXT @pageSize ROWS ONLY;
+
+    -- 2. Total de registros que cumplen el filtro
+    SELECT COUNT(*) AS [TotalRegistros]
+    FROM [dbo].[Especialidades]
+    WHERE (@SoloActivos IS NULL OR [Activo] = @SoloActivos)
+      AND (
+            @Buscar IS NULL
+            OR [Nombre] LIKE N'%' + @Buscar + N'%'
+            OR [Descripcion] LIKE N'%' + @Buscar + N'%'
+          );
+END;
+
+CREATE PROCEDURE sp_obtenerPorId_especialdad
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        [Id],
+        [Nombre],
+        [Descripcion],
+        [Activo]
+    FROM [dbo].[Especialidades]
+    WHERE [Id] = @Id;
+END;

@@ -1,0 +1,180 @@
+@model IEnumerable<SmileTech.Models.Cita>
+
+@{
+    ViewData["Title"] = "Citas";
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
+    string buscar = ViewBag.Buscar as string;
+    string estado = ViewBag.Estado as string;
+    int totalRegistros = ViewBag.TotalRegistros ?? 0;
+    var estados = new List<string> { "Pendiente", "Confirmada", "EnCurso", "Atendida", "Cancelada", "NoAsistio" };
+}
+
+@functions {
+    string BadgeEstado(string estado)
+    {
+        return estado switch
+        {
+            "Pendiente" => "bg-warning text-dark",
+            "Confirmada" => "bg-info text-dark",
+            "EnCurso" => "bg-primary",
+            "Atendida" => "bg-success",
+            "Cancelada" => "bg-danger",
+            "NoAsistio" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-calendar-check"></i> Citas
+            </h2>
+            <p class="text-muted mb-0">
+                Gestión de citas de la clínica (@totalRegistros registradas)
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nueva cita
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" name="buscar" value="@buscar"
+                               class="form-control" placeholder="Buscar por paciente, odontólogo, motivo o estado..." />
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="estado" class="form-select" onchange="this.form.submit()">
+                        <option value="">Todos los estados</option>
+                        @foreach (var e in estados)
+                        {
+                            <option value="@e" selected="@(estado == e)">@e</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 text-md-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha y hora</th>
+                            <th>Paciente</th>
+                            <th>Odontólogo</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>
+                                        @item.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                                        <br />
+                                        <small class="text-muted">@item.DuracionMinutos min</small>
+                                    </td>
+                                    <td class="fw-semibold">@item.NombrePaciente</td>
+                                    <td>
+                                        @item.NombreOdontologo
+                                        <br />
+                                        <small class="text-muted">@item.NombreEspecialidad</small>
+                                    </td>
+                                    <td>@item.Motivo</td>
+                                    <td>
+                                        <span class="badge @BadgeEstado(item.Estado)">
+                                            @item.Estado
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-circle"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    No hay citas registradas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totalPaginas > 1)
+            {
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(paginaActual - 1)"
+                               asp-route-buscar="@buscar"
+                               asp-route-estado="@estado">
+                                Anterior
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= totalPaginas; i++)
+                        {
+                            <li class="page-item @(i == paginaActual ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-buscar="@buscar"
+                                   asp-route-estado="@estado">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(paginaActual >= totalPaginas ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(paginaActual + 1)"
+                               asp-route-buscar="@buscar"
+                               asp-route-estado="@estado">
+                                Siguiente
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>

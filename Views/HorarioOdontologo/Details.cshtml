@@ -1,0 +1,60 @@
+@model SmileTech.Models.HorarioOdontologo
+
+@{
+    ViewData["Title"] = "Detalle de Horario";
+
+    string NombreDia(DayOfWeek dia) => dia switch
+    {
+        DayOfWeek.Sunday => "Domingo",
+        DayOfWeek.Monday => "Lunes",
+        DayOfWeek.Tuesday => "Martes",
+        DayOfWeek.Wednesday => "Miércoles",
+        DayOfWeek.Thursday => "Jueves",
+        DayOfWeek.Friday => "Viernes",
+        DayOfWeek.Saturday => "Sábado",
+        _ => dia.ToString()
+    };
+
+    var nombreOdontologo = Model.Odontologo != null
+        ? $"{Model.Odontologo.Apellidos}, {Model.Odontologo.Nombres}".Trim(' ', ',')
+        : $"Odontólogo #{Model.OdontologoId}";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">Odontólogo</dt>
+        <dd class="col-sm-9">@nombreOdontologo</dd>
+
+        <dt class="col-sm-3">Día de la semana</dt>
+        <dd class="col-sm-9">@NombreDia(Model.DiaSemana)</dd>
+
+        <dt class="col-sm-3">Hora de inicio</dt>
+        <dd class="col-sm-9">@Model.HoraInicio.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">Hora de fin</dt>
+        <dd class="col-sm-9">@Model.HoraFin.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">
+            @if (Model.Activo)
+            {
+                <span class="badge bg-success">Activo</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inactivo</span>
+            }
+        </dd>
+    </dl>
+
+    <div class="mt-3">
+        @if (Model.Activo)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+    </div>
+</div>

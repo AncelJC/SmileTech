@@ -1,0 +1,58 @@
+@model SmileTech.Models.HorarioOdontologo
+
+@{
+    ViewData["Title"] = "Registrar Horario";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="OdontologoId" class="form-label">Odontólogo</label>
+                    <select asp-for="OdontologoId" asp-items="ViewBag.OdontologoId" class="form-select">
+                        <option value="">-- Seleccione un odontólogo --</option>
+                    </select>
+                    <span asp-validation-for="OdontologoId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DiaSemana" class="form-label">Día de la semana</label>
+                    <select asp-for="DiaSemana" asp-items="ViewBag.DiasSemana" class="form-select">
+                        <option value="">-- Seleccione un día --</option>
+                    </select>
+                    <span asp-validation-for="DiaSemana" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HoraInicio" class="form-label">Hora de inicio</label>
+                    <input asp-for="HoraInicio" type="time" step="60" class="form-control" />
+                    <span asp-validation-for="HoraInicio" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HoraFin" class="form-label">Hora de fin</label>
+                    <input asp-for="HoraFin" type="time" step="60" class="form-control" />
+                    <span asp-validation-for="HoraFin" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,50 @@
+@model SmileTech.Models.Cita
+
+@{
+    ViewData["Title"] = "Eliminar Cita";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-danger">Eliminar cita</h2>
+    <p class="text-muted mb-4">Confirma la eliminación de la cita.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                ¿Estás seguro de que deseas eliminar esta cita?
+                Esta acción no se puede deshacer.
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-3">Paciente</dt>
+                <dd class="col-sm-9">@Model.Paciente?.Nombres @Model.Paciente?.Apellidos</dd>
+
+                <dt class="col-sm-3">Odontólogo</dt>
+                <dd class="col-sm-9">@Model.Odontologo?.Nombres @Model.Odontologo?.Apellidos</dd>
+
+                <dt class="col-sm-3">Fecha y hora</dt>
+                <dd class="col-sm-9">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">@Model.Estado</dd>
+
+                <dt class="col-sm-3">Motivo</dt>
+                <dd class="col-sm-9">@Model.Motivo</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Confirmar eliminación
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

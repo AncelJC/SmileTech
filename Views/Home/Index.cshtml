@@ -1,0 +1,886 @@
+﻿@using System.Globalization
+@{
+    ViewData["Title"] = "Panel principal";
+    var cultureEs = new CultureInfo("es-PE");
+    var fechaHoy = DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", cultureEs);
+    fechaHoy = char.ToUpper(fechaHoy[0], cultureEs) + fechaHoy.Substring(1);
+}
+
+<style>
+    :root {
+        --st-bg: #f4f7fb;
+        --st-surface: #ffffff;
+        --st-primary: #1769aa;
+        --st-primary-dark: #104e80;
+        --st-accent: #2596be;
+        --st-text: #1e293b;
+        --st-muted: #64748b;
+        --st-border: #e2e8f0;
+        --st-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+        --st-shadow-hover: 0 10px 24px rgba(23, 105, 170, 0.11);
+    }
+
+    .st-dashboard {
+        padding: 24px;
+        background-color: var(--st-bg);
+        min-height: 100vh;
+        color: var(--st-text);
+    }
+
+    /* Hero / Bienvenida */
+    .st-hero {
+        background: linear-gradient(125deg, #125891 0%, var(--st-primary) 52%, var(--st-accent) 100%);
+        color: #fff;
+        padding: 28px 32px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 25px rgba(23, 105, 170, 0.18);
+    }
+
+    .st-hero-title {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+    }
+
+    .st-hero-sub {
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 640px;
+        margin-bottom: 16px;
+        font-size: 0.96rem;
+    }
+
+    .st-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .st-hero-graphic {
+        width: 112px;
+        height: 112px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 54px;
+        color: #fff;
+    }
+
+    /* Títulos de sección */
+    .st-section-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .st-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--st-text);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Tarjetas KPI */
+    .st-stat-card {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: var(--st-shadow);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+        .st-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--st-shadow-hover);
+        }
+
+    .st-stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+    }
+
+    .st-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+
+    .st-stat-tag {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+    }
+
+    .st-stat-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--st-text);
+        margin-bottom: 4px;
+    }
+
+    .st-stat-label {
+        color: var(--st-muted);
+        font-size: 0.86rem;
+    }
+
+    /* Pestañas de módulos */
+    .st-nav-pills .nav-link {
+        color: var(--st-muted);
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 7px 14px;
+        transition: all 0.18s ease;
+    }
+
+        .st-nav-pills .nav-link:hover {
+            color: var(--st-primary);
+            border-color: #bfd9ef;
+        }
+
+        .st-nav-pills .nav-link.active {
+            background-color: var(--st-primary);
+            border-color: var(--st-primary);
+            color: #fff;
+        }
+
+    /* Tarjetas de módulos */
+    .st-module-card {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--st-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .st-module-card:hover,
+        .st-module-card:focus-visible {
+            transform: translateY(-3px);
+            border-color: #9ec5e6;
+            box-shadow: var(--st-shadow-hover);
+            color: inherit;
+            outline: none;
+        }
+
+    .st-module-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: #eaf3fc;
+        color: var(--st-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .st-module-card:hover .st-module-icon {
+        background: var(--st-primary);
+        color: #fff;
+    }
+
+    .st-module-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: var(--st-text);
+    }
+
+    .st-module-desc {
+        font-size: 0.8rem;
+        color: var(--st-muted);
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Paneles inferiores */
+    .st-panel {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--st-shadow);
+        height: 100%;
+    }
+
+    .st-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #e0f0fc;
+        color: var(--st-primary-dark);
+        font-weight: 700;
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .st-table th {
+        color: var(--st-muted);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        border-top: none;
+        padding-bottom: 12px;
+    }
+
+    .st-table td {
+        font-size: 0.87rem;
+        vertical-align: middle;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        border-color: #f1f5f9;
+    }
+
+    .st-activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+        .st-activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+    .st-activity-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf3fc;
+        color: var(--st-primary);
+        font-size: 1rem;
+    }
+
+    @@media (max-width: 768px) {
+        .st-dashboard {
+            padding: 14px;
+        }
+
+        .st-hero {
+            padding: 22px 20px;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .st-stat-card,
+        .st-module-card,
+        .st-module-icon,
+        .st-nav-pills .nav-link {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="st-dashboard">
+
+    <!-- BIENVENIDA -->
+    <section class="st-hero" aria-label="Bienvenida al sistema">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="st-date-pill mb-3">
+                    <i class="bi bi-calendar3"></i>
+                    <span>@fechaHoy</span>
+                </div>
+                <h2 class="st-hero-title">¡Bienvenido a SmileTech!</h2>
+                <p class="st-hero-sub">
+                    Gestión clínica y administrativa para consultorios odontológicos: agenda médica,
+                    historias clínicas, odontograma, presupuestos e inventario en un solo lugar.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Citas" asp-action="Create" class="btn btn-light text-primary fw-semibold px-3">
+                        <i class="bi bi-calendar-plus me-1"></i> Nueva cita
+                    </a>
+                    <a asp-controller="Pacientes" asp-action="Create" class="btn btn-outline-light fw-semibold px-3">
+                        <i class="bi bi-person-plus me-1"></i> Registrar paciente
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end d-none d-lg-block">
+                <div class="st-hero-graphic" aria-hidden="true">
+                    <i class="bi bi-hospital"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESUMEN GENERAL -->
+    <section aria-label="Resumen general" class="mb-4">
+        <div class="st-section-header">
+            <h5 class="st-section-title">
+                <i class="bi bi-bar-chart-line text-primary"></i> Resumen general
+            </h5>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-6 col-xl-3">
+                <div class="st-stat-card">
+                    <div class="st-stat-top">
+                        <div class="st-stat-icon" style="background:#e5f1ff;color:#1d6ec2;">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <span class="st-stat-tag" style="background:#e5f1ff;color:#1d6ec2;">Activos</span>
+                    </div>
+                    <div class="st-stat-number">125</div>
+                    <div class="st-stat-label">Pacientes registrados</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="st-stat-card">
+                    <div class="st-stat-top">
+                        <div class="st-stat-icon" style="background:#e3f8ef;color:#198754;">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <span class="st-stat-tag" style="background:#e3f8ef;color:#198754;">Hoy</span>
+                    </div>
+                    <div class="st-stat-number">18</div>
+                    <div class="st-stat-label">Citas programadas</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="st-stat-card">
+                    <div class="st-stat-top">
+                        <div class="st-stat-icon" style="background:#fff3cd;color:#b4690e;">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <span class="st-stat-tag" style="background:#fff3cd;color:#b4690e;">Staff</span>
+                    </div>
+                    <div class="st-stat-number">8</div>
+                    <div class="st-stat-label">Odontólogos activos</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="st-stat-card">
+                    <div class="st-stat-top">
+                        <div class="st-stat-icon" style="background:#f1eaff;color:#7342c4;">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <span class="st-stat-tag" style="background:#f1eaff;color:#7342c4;">Mes</span>
+                    </div>
+                    <div class="st-stat-number">S/ 2,850</div>
+                    <div class="st-stat-label">Ingresos del mes</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCESOS RÁPIDOS POR ÁREA -->
+    <section aria-label="Accesos rápidos" class="mb-4">
+        <div class="st-section-header">
+            <h5 class="st-section-title">
+                <i class="bi bi-grid text-primary"></i> Módulos del sistema
+            </h5>
+
+            <ul class="nav nav-pills st-nav-pills gap-1" id="modulosTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-todos" data-bs-toggle="pill" data-bs-target="#pane-todos" type="button" role="tab">
+                        Todos (20)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-agenda" data-bs-toggle="pill" data-bs-target="#pane-agenda" type="button" role="tab">
+                        Agenda y staff
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-clinica" data-bs-toggle="pill" data-bs-target="#pane-clinica" type="button" role="tab">
+                        Historia clínica
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-planes" data-bs-toggle="pill" data-bs-target="#pane-planes" type="button" role="tab">
+                        Tratamientos y caja
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-admin" data-bs-toggle="pill" data-bs-target="#pane-admin" type="button" role="tab">
+                        Stock y seguridad
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="modulosTabsContent">
+            <!-- TODOS -->
+            <div class="tab-pane fade show active" id="pane-todos" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Pacientes" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-people"></i></div>
+                            <div class="st-module-title">Pacientes</div>
+                            <p class="st-module-desc">Administrar pacientes registrados.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Odontologoes" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-person-badge"></i></div>
+                            <div class="st-module-title">Odontólogos</div>
+                            <p class="st-module-desc">Gestionar profesionales clínicos.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="HorarioOdontologo" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clock-history"></i></div>
+                            <div class="st-module-title">Horarios odontólogos</div>
+                            <p class="st-module-desc">Turnos y disponibilidad médica.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Especialidads" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+                            <div class="st-module-title">Especialidades</div>
+                            <p class="st-module-desc">Administrar especialidades dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Citas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-calendar-week"></i></div>
+                            <div class="st-module-title">Citas</div>
+                            <p class="st-module-desc">Programar y consultar citas.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="HistoriasClinicas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-file-medical"></i></div>
+                            <div class="st-module-title">Historias clínicas</div>
+                            <p class="st-module-desc">Consultar información clínica.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="AntecedenteMedicos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-journal-medical"></i></div>
+                            <div class="st-module-title">Antecedentes médicos</div>
+                            <p class="st-module-desc">Historial médico y alergias.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="DetalleHistorias" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clipboard-check"></i></div>
+                            <div class="st-module-title">Detalles de historia</div>
+                            <p class="st-module-desc">Evoluciones y atenciones clínicas.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Odontogramas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+                            <div class="st-module-title">Odontograma</div>
+                            <p class="st-module-desc">Registro y estado dental.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="PiezaDentales" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-emoji-smile"></i></div>
+                            <div class="st-module-title">Piezas dentales</div>
+                            <p class="st-module-desc">Catálogo de piezas dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="CategoriaTratamiento" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-tags"></i></div>
+                            <div class="st-module-title">Categorías tratamiento</div>
+                            <p class="st-module-desc">Clasificar tipos de tratamiento.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Tratamiento" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-heart-pulse"></i></div>
+                            <div class="st-module-title">Tratamientos</div>
+                            <p class="st-module-desc">Gestionar tratamientos dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Presupuestos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-calculator"></i></div>
+                            <div class="st-module-title">Presupuestos</div>
+                            <p class="st-module-desc">Cotizaciones y planes dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="PresupuestoDetalles" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-list-ol"></i></div>
+                            <div class="st-module-title">Detalles presupuesto</div>
+                            <p class="st-module-desc">Ítems y costos por presupuesto.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Pagos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-wallet2"></i></div>
+                            <div class="st-module-title">Pagos</div>
+                            <p class="st-module-desc">Administrar pagos realizados.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="DetallePagos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-receipt"></i></div>
+                            <div class="st-module-title">Detalles de pago</div>
+                            <p class="st-module-desc">Desglose de cobros y abonos.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Materiales" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-box-seam"></i></div>
+                            <div class="st-module-title">Materiales</div>
+                            <p class="st-module-desc">Catálogo de insumos y materiales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="MovimientoInventarios" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-arrow-left-right"></i></div>
+                            <div class="st-module-title">Movimientos inventario</div>
+                            <p class="st-module-desc">Entradas y salidas de stock.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Usuario" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-person-gear"></i></div>
+                            <div class="st-module-title">Usuarios</div>
+                            <p class="st-module-desc">Administrar cuentas del sistema.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Roles" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-shield-lock"></i></div>
+                            <div class="st-module-title">Roles</div>
+                            <p class="st-module-desc">Configurar permisos y accesos.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AGENDA Y STAFF -->
+            <div class="tab-pane fade" id="pane-agenda" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Pacientes" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-people"></i></div>
+                            <div class="st-module-title">Pacientes</div>
+                            <p class="st-module-desc">Administrar pacientes registrados.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Odontologoes" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-person-badge"></i></div>
+                            <div class="st-module-title">Odontólogos</div>
+                            <p class="st-module-desc">Gestionar profesionales clínicos.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="HorarioOdontologo" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clock-history"></i></div>
+                            <div class="st-module-title">Horarios odontólogos</div>
+                            <p class="st-module-desc">Turnos y disponibilidad médica.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Especialidads" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+                            <div class="st-module-title">Especialidades</div>
+                            <p class="st-module-desc">Administrar especialidades dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Citas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-calendar-week"></i></div>
+                            <div class="st-module-title">Citas</div>
+                            <p class="st-module-desc">Programar y consultar citas.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORIA CLÍNICA -->
+            <div class="tab-pane fade" id="pane-clinica" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="HistoriasClinicas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-file-medical"></i></div>
+                            <div class="st-module-title">Historias clínicas</div>
+                            <p class="st-module-desc">Consultar información clínica.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="AntecedenteMedicos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-journal-medical"></i></div>
+                            <div class="st-module-title">Antecedentes médicos</div>
+                            <p class="st-module-desc">Historial médico y alergias.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="DetalleHistorias" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-clipboard-check"></i></div>
+                            <div class="st-module-title">Detalles de historia</div>
+                            <p class="st-module-desc">Evoluciones y atenciones clínicas.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Odontogramas" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+                            <div class="st-module-title">Odontograma</div>
+                            <p class="st-module-desc">Registro y estado dental.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="PiezaDentales" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-emoji-smile"></i></div>
+                            <div class="st-module-title">Piezas dentales</div>
+                            <p class="st-module-desc">Catálogo de piezas dentales.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRATAMIENTOS Y CAJA -->
+            <div class="tab-pane fade" id="pane-planes" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="CategoriaTratamiento" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-tags"></i></div>
+                            <div class="st-module-title">Categorías tratamiento</div>
+                            <p class="st-module-desc">Clasificar tipos de tratamiento.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Tratamiento" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-heart-pulse"></i></div>
+                            <div class="st-module-title">Tratamientos</div>
+                            <p class="st-module-desc">Gestionar tratamientos dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Presupuestos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-calculator"></i></div>
+                            <div class="st-module-title">Presupuestos</div>
+                            <p class="st-module-desc">Cotizaciones y planes dentales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="PresupuestoDetalles" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-list-ol"></i></div>
+                            <div class="st-module-title">Detalles presupuesto</div>
+                            <p class="st-module-desc">Ítems y costos por presupuesto.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Pagos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-wallet2"></i></div>
+                            <div class="st-module-title">Pagos</div>
+                            <p class="st-module-desc">Administrar pagos realizados.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="DetallePagos" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-receipt"></i></div>
+                            <div class="st-module-title">Detalles de pago</div>
+                            <p class="st-module-desc">Desglose de cobros y abonos.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCK Y SEGURIDAD -->
+            <div class="tab-pane fade" id="pane-admin" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Materiales" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-box-seam"></i></div>
+                            <div class="st-module-title">Materiales</div>
+                            <p class="st-module-desc">Catálogo de insumos y materiales.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="MovimientoInventarios" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-arrow-left-right"></i></div>
+                            <div class="st-module-title">Movimientos inventario</div>
+                            <p class="st-module-desc">Entradas y salidas de stock.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Usuario" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-person-gear"></i></div>
+                            <div class="st-module-title">Usuarios</div>
+                            <p class="st-module-desc">Administrar cuentas del sistema.</p>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <a asp-controller="Roles" asp-action="Index" class="st-module-card">
+                            <div class="st-module-icon"><i class="bi bi-shield-lock"></i></div>
+                            <div class="st-module-title">Roles</div>
+                            <p class="st-module-desc">Configurar permisos y accesos.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRÓXIMAS CITAS Y ACTIVIDAD RECIENTE -->
+    <section aria-label="Agenda y actividad">
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="st-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="st-section-title">
+                            <i class="bi bi-clock text-primary"></i> Próximas citas
+                        </h5>
+                        <a asp-controller="Citas" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                            Ver todas
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover st-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Odontólogo</th>
+                                    <th>Hora</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="st-avatar">JP</span>
+                                            <span class="fw-semibold">Juan Pérez</span>
+                                        </div>
+                                    </td>
+                                    <td>Dra. García</td>
+                                    <td><i class="bi bi-alarm text-muted me-1"></i>09:00 AM</td>
+                                    <td><span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Confirmada</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="st-avatar">ML</span>
+                                            <span class="fw-semibold">María López</span>
+                                        </div>
+                                    </td>
+                                    <td>Dr. Ramírez</td>
+                                    <td><i class="bi bi-alarm text-muted me-1"></i>10:30 AM</td>
+                                    <td><span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">Pendiente</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="st-avatar">CT</span>
+                                            <span class="fw-semibold">Carlos Torres</span>
+                                        </div>
+                                    </td>
+                                    <td>Dra. García</td>
+                                    <td><i class="bi bi-alarm text-muted me-1"></i>11:30 AM</td>
+                                    <td><span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Confirmada</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="st-avatar">LR</span>
+                                            <span class="fw-semibold">Lucía Ramos</span>
+                                        </div>
+                                    </td>
+                                    <td>Dr. Sánchez</td>
+                                    <td><i class="bi bi-alarm text-muted me-1"></i>02:00 PM</td>
+                                    <td><span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle">En atención</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="st-panel">
+                    <h5 class="st-section-title mb-3">
+                        <i class="bi bi-activity text-primary"></i> Actividad reciente
+                    </h5>
+
+                    <div class="st-activity-item">
+                        <div class="st-activity-icon"><i class="bi bi-person-plus"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Nuevo paciente</div>
+                            <div class="text-muted small">Registro de paciente realizado.</div>
+                        </div>
+                    </div>
+
+                    <div class="st-activity-item">
+                        <div class="st-activity-icon"><i class="bi bi-calendar-plus"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Nueva cita</div>
+                            <div class="text-muted small">Se programó una nueva cita.</div>
+                        </div>
+                    </div>
+
+                    <div class="st-activity-item">
+                        <div class="st-activity-icon"><i class="bi bi-cash-stack"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Pago registrado</div>
+                            <div class="text-muted small">Se registró un nuevo pago.</div>
+                        </div>
+                    </div>
+
+                    <div class="st-activity-item">
+                        <div class="st-activity-icon"><i class="bi bi-person-check"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Odontólogo registrado</div>
+                            <div class="text-muted small">Se agregó un profesional.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center text-muted mt-4 small">
+        SmileTech © @DateTime.Now.Year - Sistema de Gestión Odontológica
+    </footer>
+
+</div>

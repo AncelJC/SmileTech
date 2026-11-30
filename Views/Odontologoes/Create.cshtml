@@ -1,0 +1,102 @@
+@model SmileTech.Models.Odontologo
+
+@{
+    ViewData["Title"] = "Nuevo Odontólogo";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary">Nuevo odontólogo</h2>
+    <p class="text-muted mb-4">Registra los datos del profesional.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Nombres" class="form-label">Nombres</label>
+                        <input asp-for="Nombres" class="form-control"
+                               placeholder="Ingrese los nombres" />
+                        <span asp-validation-for="Nombres" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Apellidos" class="form-label">Apellidos</label>
+                        <input asp-for="Apellidos" class="form-control"
+                               placeholder="Ingrese los apellidos" />
+                        <span asp-validation-for="Apellidos" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DocumentoIdentidad" class="form-label">
+                            Documento de identidad
+                        </label>
+                        <input asp-for="DocumentoIdentidad" class="form-control" />
+                        <span asp-validation-for="DocumentoIdentidad" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="NumeroColegiatura" class="form-label">
+                            Número de colegiatura
+                        </label>
+                        <input asp-for="NumeroColegiatura" class="form-control" />
+                        <span asp-validation-for="NumeroColegiatura" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" />
+                        <span asp-validation-for="Telefono" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">Correo electrónico</label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EspecialidadId" class="form-label">
+                            Especialidad
+                        </label>
+                        <select asp-for="EspecialidadId"
+                                asp-items="ViewBag.EspecialidadId"
+                                class="form-select">
+                            <option value="">Seleccione una especialidad</option>
+                        </select>
+                        <span asp-validation-for="EspecialidadId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estado</label>
+                        <div class="form-check form-switch mt-2">
+                            <input asp-for="Activo" class="form-check-input" />
+                            <label asp-for="Activo" class="form-check-label">
+                                Odontólogo activo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Guardar
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+  

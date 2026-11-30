@@ -1,0 +1,194 @@
+@model IEnumerable<SmileTech.Models.Especialidad>
+
+@{
+    ViewData["Title"] = "Especialidades";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-clipboard2-pulse text-primary"></i>
+                Especialidades
+            </h2>
+            <p class="text-muted mb-0">
+                Administración de las especialidades odontológicas.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nueva especialidad
+        </a>
+    </div>
+
+    <!-- Tabla -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-ul me-2"></i>
+                Listado de especialidades
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70px;">ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Odontólogos</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center" style="width: 170px;">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold text-muted">
+                                        #@item.Id
+                                    </td>
+
+                                    <td>
+                                        <span class="fw-semibold">
+                                            @item.Nombre
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.Descripcion))
+                                        {
+                                            <span>@item.Descripcion</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Sin descripción</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2">
+                                            <i class="bi bi-person-badge me-1"></i>
+                                            @(item.Odontologos?.Count ?? 0)
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (item.Activo)
+                                        {
+                                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Inactivo
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info"
+                                               title="Ver detalles">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Editar">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger"
+                                               title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="bi bi-inbox text-muted fs-1"></i>
+                                    <p class="text-muted mt-2 mb-0">
+                                        No hay especialidades registradas.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- Paginación -->
+            @if (ViewBag.TotalPaginas != null && ViewBag.TotalPaginas > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    <span class="text-muted small">
+                        Página @ViewBag.PaginaActual de @ViewBag.TotalPaginas
+                    </span>
+
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+
+                            <li class="page-item @(ViewBag.PaginaActual <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.PaginaActual - 1)">
+                                    Anterior
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                            {
+                                <li class="page-item @(ViewBag.PaginaActual == i ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@i">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.PaginaActual >= ViewBag.TotalPaginas ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.PaginaActual + 1)">
+                                    Siguiente
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
