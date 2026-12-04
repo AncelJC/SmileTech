@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SmileTech.Models;
 using SmileTech.Data;
@@ -21,6 +22,7 @@ public class PacientesController : Controller
     public async Task<IActionResult> Index(int page = 1, string buscar = null)
     {
         int pageSize = 5; // Número de elementos por página
+        if (page < 1) page = 1;
         var (pacientes, totalRegistros) = await _repo.ObtenerPacientesPaginadosSP(page, pageSize, buscar);
         ViewBag.PaginaActual = page;
         ViewBag.TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize);
@@ -37,8 +39,7 @@ public class PacientesController : Controller
             return NotFound();
         }
 
-        var paciente = await _context.Pacientes
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var paciente = await _repo.ObtenerPorId(id.Value);
         if (paciente == null)
         {
             return NotFound();
@@ -54,17 +55,29 @@ public class PacientesController : Controller
     }
 
     // POST: PACIENTES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // Guarda a través del stored procedure sp_insertar_pacientes,
+    // que valida documentos duplicados en la base de datos.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro,AntecedenteMedico,Citas,HistoriasClinicas")] Paciente paciente)
+    public async Task<IActionResult> Create([Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro")] Paciente paciente)
     {
+        Normalizar(paciente);
+
+        ValidarReglasDeNegocio(paciente);
+
         if (ModelState.IsValid)
         {
-            _context.Add(paciente);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                paciente.FechaRegistro = DateTime.Now;
+                await _repo.InsertarPaciente(paciente);
+                TempData["Mensaje"] = "Paciente registrado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (SqlException ex)
+            {
+                ModelState.AddModelError(string.Empty, TraducirError(ex));
+            }
         }
         return View(paciente);
     }
@@ -77,7 +90,7 @@ public class PacientesController : Controller
             return NotFound();
         }
 
-        var paciente = await _context.Pacientes.FindAsync(id);
+        var paciente = await _repo.ObtenerPorId(id.Value);
         if (paciente == null)
         {
             return NotFound();
@@ -86,36 +99,37 @@ public class PacientesController : Controller
     }
 
     // POST: PACIENTES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // Guarda a través del stored procedure sp_actualizar_pacientes,
+    // que valida documentos duplicados en la base de datos.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro,AntecedenteMedico,Citas,HistoriasClinicas")] Paciente paciente)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro")] Paciente paciente)
     {
         if (id != paciente.Id)
         {
             return NotFound();
         }
 
+        Normalizar(paciente);
+
+        ValidarReglasDeNegocio(paciente);
+
         if (ModelState.IsValid)
         {
             try
             {
-                _context.Update(paciente);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!PacienteExists(paciente.Id))
+                var actualizado = await _repo.ActualizarPaciente(paciente);
+                if (!actualizado)
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+                TempData["Mensaje"] = "Paciente actualizado correctamente.";
+                return RedirectToAction(nameof(Index));
             }
-            return RedirectToAction(nameof(Index));
+            catch (SqlException ex)
+            {
+                ModelState.AddModelError(string.Empty, TraducirError(ex));
+            }
         }
         return View(paciente);
     }
@@ -128,8 +142,7 @@ public class PacientesController : Controller
             return NotFound();
         }
 
-        var paciente = await _context.Pacientes
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var paciente = await _repo.ObtenerPorId(id.Value);
         if (paciente == null)
         {
             return NotFound();
@@ -139,22 +152,93 @@ public class PacientesController : Controller
     }
 
     // POST: PACIENTES/Delete/5
+    // Eliminación LÓGICA (cambia Activo a 0) usando
+    // sp_cambiarEstado_pacientes. Evita violaciones de llave
+    // foránea cuando el paciente tiene citas o historias.
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var paciente = await _context.Pacientes.FindAsync(id);
-        if (paciente != null)
+        if (id == null)
         {
-            _context.Pacientes.Remove(paciente);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        var desactivado = await _repo.CambiarEstadoPaciente(id.Value, activo: false);
+        if (!desactivado)
+        {
+            return NotFound();
+        }
+
+        TempData["Mensaje"] = "Paciente desactivado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
-    private bool PacienteExists(int? id)
+    // POST: PACIENTES/Activar/5
+    // Reactiva un paciente desactivado (alta lógica).
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Activar(int? id)
     {
-        return _context.Pacientes.Any(e => e.Id == id);
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        await _repo.CambiarEstadoPaciente(id.Value, activo: true);
+        TempData["Mensaje"] = "Paciente activado correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ============================================
+    // Validaciones de negocio en servidor
+    // ============================================
+
+    // Limpia y normaliza los campos de texto antes de validar.
+    private static void Normalizar(Paciente paciente)
+    {
+        paciente.Nombres = paciente.Nombres?.Trim();
+        paciente.Apellidos = paciente.Apellidos?.Trim();
+        paciente.DocumentoIdentidad = paciente.DocumentoIdentidad?.Trim();
+        paciente.Sexo = paciente.Sexo?.Trim();
+        paciente.Direccion = paciente.Direccion?.Trim();
+        paciente.Telefono = paciente.Telefono?.Trim();
+        paciente.Email = paciente.Email?.Trim();
+        paciente.Ocupacion = paciente.Ocupacion?.Trim();
+        paciente.ContactoEmergencia = paciente.ContactoEmergencia?.Trim();
+        paciente.TelefonoEmergencia = paciente.TelefonoEmergencia?.Trim();
+    }
+
+    // Reglas adicionales que no cubren los DataAnnotations.
+    private void ValidarReglasDeNegocio(Paciente paciente)
+    {
+        // La fecha de nacimiento no puede ser futura ni anterior a 120 años.
+        if (paciente.FechaNacimiento > DateTime.Today)
+        {
+            ModelState.AddModelError(nameof(paciente.FechaNacimiento),
+                "La fecha de nacimiento no puede ser una fecha futura.");
+        }
+        else if (paciente.FechaNacimiento < DateTime.Today.AddYears(-120))
+        {
+            ModelState.AddModelError(nameof(paciente.FechaNacimiento),
+                "La fecha de nacimiento no puede ser anterior a 120 años.");
+        }
+    }
+
+    // Traduce los errores del motor de base de datos a mensajes claros.
+    private static string TraducirError(SqlException ex)
+    {
+        switch (ex.Number)
+        {
+            case 50001: // THROW del SP: documento duplicado
+                return ex.Message;
+            case 2601:
+            case 2627: // Índice único de DocumentoIdentidad
+                return "Ya existe un paciente registrado con ese documento de identidad.";
+            case 547: // Violación de llave foránea
+                return "No se puede completar la operación porque el registro está relacionado con otros datos.";
+            default:
+                return "Ocurrió un error al guardar los datos. Verifique la información e intente nuevamente.";
+        }
     }
 }
