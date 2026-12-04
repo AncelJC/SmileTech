@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.Data.SqlClient;
 using SmileTech.Models;
 using System.Data;
@@ -148,7 +148,7 @@ namespace SmileTech.Repository
         {
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand(
-                "sp_registrar_odontologo", conn))
+                "sp_insertar_odontologos", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
 
@@ -173,6 +173,9 @@ namespace SmileTech.Repository
                 cmd.Parameters.Add("@EspecialidadId", SqlDbType.Int)
                     .Value = odontologo.EspecialidadId;
 
+                cmd.Parameters.Add("@Activo", SqlDbType.Bit)
+                    .Value = odontologo.Activo;
+
                 await conn.OpenAsync();
 
                 object resultado = await cmd.ExecuteScalarAsync();
@@ -189,7 +192,7 @@ namespace SmileTech.Repository
         {
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand(
-                "sp_actualizar_odontologo", conn))
+                "sp_actualizar_odontologos", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
 
@@ -217,6 +220,9 @@ namespace SmileTech.Repository
                 cmd.Parameters.Add("@EspecialidadId", SqlDbType.Int)
                     .Value = odontologo.EspecialidadId;
 
+                cmd.Parameters.Add("@Activo", SqlDbType.Bit)
+                    .Value = odontologo.Activo;
+
                 await conn.OpenAsync();
 
                 object resultado = await cmd.ExecuteScalarAsync();
@@ -233,11 +239,13 @@ namespace SmileTech.Repository
         {
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand(
-                "sp_desactivar_odontologo", conn))
+                "sp_cambiarEstado_odontologos", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
 
                 cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+
+                cmd.Parameters.Add("@Activo", SqlDbType.Bit).Value = false;
 
                 await conn.OpenAsync();
 

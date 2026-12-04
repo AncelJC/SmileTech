@@ -147,6 +147,48 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- Validaciones estrictas de datos -------------------------------------
+    IF @Nombres IS NULL OR LTRIM(RTRIM(@Nombres)) = N''
+    BEGIN
+        ;THROW 50002, 'Los nombres del paciente son obligatorios.', 1;
+    END;
+
+    IF @Apellidos IS NULL OR LTRIM(RTRIM(@Apellidos)) = N''
+    BEGIN
+        ;THROW 50003, 'Los apellidos del paciente son obligatorios.', 1;
+    END;
+
+    IF @DocumentoIdentidad IS NULL OR LTRIM(RTRIM(@DocumentoIdentidad)) = N''
+    BEGIN
+        ;THROW 50004, 'El documento de identidad es obligatorio.', 1;
+    END;
+
+    IF @DocumentoIdentidad LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50005, 'El documento de identidad debe contener solo números.', 1;
+    END;
+
+    IF @FechaNacimiento IS NULL
+    BEGIN
+        ;THROW 50006, 'La fecha de nacimiento es obligatoria.', 1;
+    END;
+
+    IF @FechaNacimiento > SYSDATETIME()
+    BEGIN
+        ;THROW 50007, 'La fecha de nacimiento no puede ser una fecha futura.', 1;
+    END;
+
+    IF @Telefono IS NOT NULL AND @Telefono <> N'' AND @Telefono LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50008, 'El teléfono debe contener solo números.', 1;
+    END;
+
+    IF @TelefonoEmergencia IS NOT NULL AND @TelefonoEmergencia <> N''
+       AND @TelefonoEmergencia LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50009, 'El teléfono de emergencia debe contener solo números.', 1;
+    END;
+
     IF EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [DocumentoIdentidad] = @DocumentoIdentidad)
     BEGIN
         ;THROW 50001, 'Ya existe un paciente registrado con ese documento de identidad.', 1;
@@ -182,7 +224,7 @@ BEGIN
         ISNULL(@ContactoEmergencia, N''),
         ISNULL(@TelefonoEmergencia, N''),
         @Activo,
-        ISNULL(@FechaRegistro, SYSUTCDATETIME())
+        ISNULL(@FechaRegistro, SYSDATETIME())
     );
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS [Id];
@@ -207,6 +249,48 @@ CREATE PROCEDURE [dbo].[sp_actualizar_pacientes]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Validaciones estrictas de datos -------------------------------------
+    IF @Nombres IS NULL OR LTRIM(RTRIM(@Nombres)) = N''
+    BEGIN
+        ;THROW 50002, 'Los nombres del paciente son obligatorios.', 1;
+    END;
+
+    IF @Apellidos IS NULL OR LTRIM(RTRIM(@Apellidos)) = N''
+    BEGIN
+        ;THROW 50003, 'Los apellidos del paciente son obligatorios.', 1;
+    END;
+
+    IF @DocumentoIdentidad IS NULL OR LTRIM(RTRIM(@DocumentoIdentidad)) = N''
+    BEGIN
+        ;THROW 50004, 'El documento de identidad es obligatorio.', 1;
+    END;
+
+    IF @DocumentoIdentidad LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50005, 'El documento de identidad debe contener solo números.', 1;
+    END;
+
+    IF @FechaNacimiento IS NULL
+    BEGIN
+        ;THROW 50006, 'La fecha de nacimiento es obligatoria.', 1;
+    END;
+
+    IF @FechaNacimiento > SYSDATETIME()
+    BEGIN
+        ;THROW 50007, 'La fecha de nacimiento no puede ser una fecha futura.', 1;
+    END;
+
+    IF @Telefono IS NOT NULL AND @Telefono <> N'' AND @Telefono LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50008, 'El teléfono debe contener solo números.', 1;
+    END;
+
+    IF @TelefonoEmergencia IS NOT NULL AND @TelefonoEmergencia <> N''
+       AND @TelefonoEmergencia LIKE '%[^0-9]%'
+    BEGIN
+        ;THROW 50009, 'El teléfono de emergencia debe contener solo números.', 1;
+    END;
 
     IF EXISTS (
         SELECT 1

@@ -175,6 +175,44 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- Validaciones estrictas de datos -------------------------------------
+    IF @PacienteId IS NULL OR @PacienteId <= 0
+    BEGIN
+        ;THROW 50001, 'Debe indicar un paciente válido.', 1;
+    END;
+
+    IF @OdontologoId IS NULL OR @OdontologoId <= 0
+    BEGIN
+        ;THROW 50002, 'Debe indicar un odontólogo válido.', 1;
+    END;
+
+    IF @FechaHora IS NULL
+    BEGIN
+        ;THROW 50006, 'La fecha y hora de la cita son obligatorias.', 1;
+    END;
+
+    IF @DuracionMinutos IS NULL OR @DuracionMinutos < 1 OR @DuracionMinutos > 600
+    BEGIN
+        ;THROW 50007, 'La duración debe estar entre 1 y 600 minutos.', 1;
+    END;
+
+    IF @Motivo IS NULL OR LTRIM(RTRIM(@Motivo)) = N''
+    BEGIN
+        ;THROW 50004, 'El motivo de la cita es obligatorio.', 1;
+    END;
+
+    IF @Estado IS NOT NULL AND @Estado NOT IN
+        (N'Pendiente', N'Confirmada', N'EnCurso', N'Atendida', N'Cancelada', N'NoAsistio')
+    BEGIN
+        ;THROW 50005, 'El estado de la cita no es válido.', 1;
+    END;
+
+    -- No se permiten citas en el pasado
+    IF @FechaHora < SYSDATETIME()
+    BEGIN
+        ;THROW 50008, 'No se puede registrar una cita en una fecha u hora pasada.', 1;
+    END;
+
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [Id] = @PacienteId)
     BEGIN
         ;THROW 50001, 'El paciente indicado no existe.', 1;
@@ -218,9 +256,9 @@ BEGIN
         @FechaHora,
         @DuracionMinutos,
         ISNULL(@Estado, N'Pendiente'),
-        @Motivo,
-        @Observaciones,
-        ISNULL(@FechaCreacion, SYSUTCDATETIME()),
+        LTRIM(RTRIM(@Motivo)),
+        ISNULL(LTRIM(RTRIM(@Observaciones)), N''),
+        ISNULL(@FechaCreacion, SYSDATETIME()),
         @Activo
     );
 
@@ -242,6 +280,38 @@ CREATE PROCEDURE [dbo].[sp_actualizar_citas]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Validaciones estrictas de datos -------------------------------------
+    IF @PacienteId IS NULL OR @PacienteId <= 0
+    BEGIN
+        ;THROW 50001, 'Debe indicar un paciente válido.', 1;
+    END;
+
+    IF @OdontologoId IS NULL OR @OdontologoId <= 0
+    BEGIN
+        ;THROW 50002, 'Debe indicar un odontólogo válido.', 1;
+    END;
+
+    IF @FechaHora IS NULL
+    BEGIN
+        ;THROW 50006, 'La fecha y hora de la cita son obligatorias.', 1;
+    END;
+
+    IF @DuracionMinutos IS NULL OR @DuracionMinutos < 1 OR @DuracionMinutos > 600
+    BEGIN
+        ;THROW 50007, 'La duración debe estar entre 1 y 600 minutos.', 1;
+    END;
+
+    IF @Motivo IS NULL OR LTRIM(RTRIM(@Motivo)) = N''
+    BEGIN
+        ;THROW 50004, 'El motivo de la cita es obligatorio.', 1;
+    END;
+
+    IF @Estado IS NOT NULL AND @Estado NOT IN
+        (N'Pendiente', N'Confirmada', N'EnCurso', N'Atendida', N'Cancelada', N'NoAsistio')
+    BEGIN
+        ;THROW 50005, 'El estado de la cita no es válido.', 1;
+    END;
 
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Pacientes] WHERE [Id] = @PacienteId)
     BEGIN
@@ -274,9 +344,9 @@ BEGIN
         [FechaHora]         = @FechaHora,
         [DuracionMinutos]   = @DuracionMinutos,
         [Estado]            = @Estado,
-        [Motivo]            = @Motivo,
-        [Observaciones]     = @Observaciones,
-        [FechaModificacion] = SYSUTCDATETIME(),
+        [Motivo]            = LTRIM(RTRIM(@Motivo)),
+        [Observaciones]     = ISNULL(LTRIM(RTRIM(@Observaciones)), N''),
+        [FechaModificacion] = SYSDATETIME(),
         [Activo]            = @Activo
     WHERE [Id] = @Id;
 
@@ -292,9 +362,15 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    IF @Estado IS NULL OR @Estado NOT IN
+        (N'Pendiente', N'Confirmada', N'EnCurso', N'Atendida', N'Cancelada', N'NoAsistio')
+    BEGIN
+        ;THROW 50005, 'El estado de la cita no es válido.', 1;
+    END;
+
     UPDATE [dbo].[Citas]
     SET [Estado] = @Estado,
-        [FechaModificacion] = SYSUTCDATETIME()
+        [FechaModificacion] = SYSDATETIME()
     WHERE [Id] = @Id;
 
     SELECT @@ROWCOUNT AS [FilasAfectadas];

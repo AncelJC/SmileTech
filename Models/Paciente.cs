@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmileTech.Models
 {
@@ -6,27 +6,43 @@ namespace SmileTech.Models
     {
         public int Id { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "Los nombres son obligatorios.")]
+        [StringLength(100)]
+        [RegularExpression(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'\-]+$",
+            ErrorMessage = "Los nombres solo pueden contener letras y espacios.")]
         public string Nombres { get; set; }
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "Los apellidos son obligatorios.")]
+        [StringLength(100)]
+        [RegularExpression(@"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'\-]+$",
+            ErrorMessage = "Los apellidos solo pueden contener letras y espacios.")]
         public string Apellidos { get; set; }
 
-        [Required, StringLength(20)]
+        [Required(ErrorMessage = "El documento de identidad es obligatorio.")]
+        [StringLength(20)]
+        [RegularExpression(@"^[0-9]{6,20}$",
+            ErrorMessage = "El documento de identidad debe contener solo números (entre 6 y 20 dígitos).")]
         public string DocumentoIdentidad { get; set; }
 
+        [DataType(DataType.Date)]
         public DateTime FechaNacimiento { get; set; }
 
         [StringLength(20)]
+        [RegularExpression(@"^[MF]$",
+            ErrorMessage = "El sexo solo puede ser M (masculino) o F (femenino).")]
         public string Sexo { get; set; }  // M / F
 
         [StringLength(200)]
         public string Direccion { get; set; }
 
         [StringLength(20)]
+        [RegularExpression(@"^[0-9]{6,20}$",
+            ErrorMessage = "El teléfono debe contener solo números (entre 6 y 20 dígitos).")]
+        [DataType(DataType.PhoneNumber)]
         public string Telefono { get; set; }
 
-        [EmailAddress, StringLength(150)]
+        [EmailAddress(ErrorMessage = "El correo electrónico no tiene un formato válido.")]
+        [StringLength(150)]
         public string Email { get; set; }
 
         [StringLength(100)]
@@ -36,6 +52,9 @@ namespace SmileTech.Models
         public string ContactoEmergencia { get; set; }
 
         [StringLength(20)]
+        [RegularExpression(@"^[0-9]{6,20}$",
+            ErrorMessage = "El teléfono de emergencia debe contener solo números (entre 6 y 20 dígitos).")]
+        [DataType(DataType.PhoneNumber)]
         public string TelefonoEmergencia { get; set; }
 
         public bool Activo { get; set; } = true;

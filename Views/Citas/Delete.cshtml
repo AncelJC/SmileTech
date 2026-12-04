@@ -14,15 +14,15 @@
             <div class="alert alert-danger">
                 <i class="bi bi-exclamation-triangle"></i>
                 ¿Estás seguro de que deseas eliminar esta cita?
-                Esta acción no se puede deshacer.
+                La cita se marcará como Cancelada e inactiva (eliminación lógica).
             </div>
 
             <dl class="row">
                 <dt class="col-sm-3">Paciente</dt>
-                <dd class="col-sm-9">@Model.Paciente?.Nombres @Model.Paciente?.Apellidos</dd>
+                <dd class="col-sm-9">@Model.NombrePaciente</dd>
 
                 <dt class="col-sm-3">Odontólogo</dt>
-                <dd class="col-sm-9">@Model.Odontologo?.Nombres @Model.Odontologo?.Apellidos</dd>
+                <dd class="col-sm-9">@Model.NombreOdontologo</dd>
 
                 <dt class="col-sm-3">Fecha y hora</dt>
                 <dd class="col-sm-9">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
@@ -38,7 +38,7 @@
                 <input type="hidden" name="id" value="@Model.Id" />
 
                 <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash"></i> Confirmar eliminación
+                    <i class="bi bi-trash"></i> Confirmar cancelación
                 </button>
 
                 <a asp-action="Index" class="btn btn-outline-secondary">

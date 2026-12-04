@@ -33,7 +33,9 @@
                         <label asp-for="DocumentoIdentidad" class="form-label">
                             Documento de identidad
                         </label>
-                        <input asp-for="DocumentoIdentidad" class="form-control" />
+                        <input asp-for="DocumentoIdentidad" class="form-control"
+                               inputmode="numeric" maxlength="20"
+                               placeholder="Solo números" />
                         <span asp-validation-for="DocumentoIdentidad" class="text-danger"></span>
                     </div>
 
@@ -58,25 +60,27 @@
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Telefono" class="form-label">Teléfono</label>
-                        <input asp-for="Telefono" class="form-control" />
+                        <input asp-for="Telefono" class="form-control"
+                               inputmode="numeric" maxlength="20"
+                               placeholder="Solo números" />
                         <span asp-validation-for="Telefono" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Email" class="form-label">Correo electrónico</label>
-                        <input asp-for="Email" type="email" class="form-control" />
+                        <input asp-for="Email" type="email" class="form-control" maxlength="150" />
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Ocupacion" class="form-label">Ocupación</label>
-                        <input asp-for="Ocupacion" class="form-control" />
+                        <input asp-for="Ocupacion" class="form-control" maxlength="100" />
                         <span asp-validation-for="Ocupacion" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Direccion" class="form-label">Dirección</label>
-                        <input asp-for="Direccion" class="form-control" />
+                        <input asp-for="Direccion" class="form-control" maxlength="200" />
                         <span asp-validation-for="Direccion" class="text-danger"></span>
                     </div>
 
@@ -84,7 +88,7 @@
                         <label asp-for="ContactoEmergencia" class="form-label">
                             Contacto de emergencia
                         </label>
-                        <input asp-for="ContactoEmergencia" class="form-control" />
+                        <input asp-for="ContactoEmergencia" class="form-control" maxlength="100" />
                         <span asp-validation-for="ContactoEmergencia" class="text-danger"></span>
                     </div>
 
@@ -92,7 +96,9 @@
                         <label asp-for="TelefonoEmergencia" class="form-label">
                             Teléfono de emergencia
                         </label>
-                        <input asp-for="TelefonoEmergencia" class="form-control" />
+                        <input asp-for="TelefonoEmergencia" class="form-control"
+                               inputmode="numeric" maxlength="20"
+                               placeholder="Solo números" />
                         <span asp-validation-for="TelefonoEmergencia" class="text-danger"></span>
                     </div>
 

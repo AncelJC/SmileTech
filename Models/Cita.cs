@@ -1,25 +1,38 @@
-﻿namespace SmileTech.Models
+using System.ComponentModel.DataAnnotations;
+
+namespace SmileTech.Models
 {
     public class Cita
     {
         public int Id { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un paciente.")]
         public int PacienteId { get; set; }
         public Paciente Paciente { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un odontólogo.")]
         public int OdontologoId { get; set; }
         public Odontologo Odontologo { get; set; }
 
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Fecha y hora")]
         public DateTime FechaHora { get; set; }
 
+        [Range(1, 600, ErrorMessage = "La duración debe estar entre 1 y 600 minutos.")]
+        [Display(Name = "Duración (minutos)")]
         public int DuracionMinutos { get; set; } = 30;
 
         // Estado: Pendiente, Confirmada, EnCurso, Atendida, Cancelada, NoAsistio
+        [RegularExpression(@"^(Pendiente|Confirmada|EnCurso|Atendida|Cancelada|NoAsistio)$",
+            ErrorMessage = "El estado de la cita no es válido.")]
         public string Estado { get; set; } = "Pendiente";
 
+        [Required(ErrorMessage = "El motivo de la cita es obligatorio.")]
+        [StringLength(500, ErrorMessage = "El motivo no puede exceder los 500 caracteres.")]
         public string Motivo { get; set; }
 
-        public string Observaciones { get; set; }
+        [StringLength(500, ErrorMessage = "Las observaciones no pueden exceder los 500 caracteres.")]
+        public string Observaciones { get; set; } = string.Empty;
 
         public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
