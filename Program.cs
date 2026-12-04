@@ -11,9 +11,11 @@ builder.Services.AddScoped<CitaRepository>();
 builder.Services.AddScoped<TratamientoRepository>();
 builder.Services.AddScoped<CategoriaTratamientoRepository>();
 builder.Services.AddScoped<HorarioOdontologoRepository>();
+builder.Services.AddScoped<UsuarioRepository>();
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews().AddSessionStateTempDataProvider();
+
 
 // ==========================================
 // 3. CONEXIÓN A SQL SERVER
@@ -22,6 +24,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddSession();
 
 var app = builder.Build();
 
@@ -36,12 +39,21 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+app.UseSession();
 app.UseRouting();
 
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Login}/{action=Index}/{id?}");
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+    context.Response.Headers["Pragma"] = "no-cache";
+    context.Response.Headers["Expires"] = "0";
+    await next();
+});
 
 app.Run();

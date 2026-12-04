@@ -29,6 +29,9 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Usuario" asp-action="Index">Usuarios</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Pacientes" asp-action="Index">Pacientes</a>
                         </li>
                         <li class="nav-item">
@@ -47,6 +50,24 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="CategoriaTratamiento" asp-action="Index">Categorías</a>
                         </li>
                     </ul>
+                    @if (!string.IsNullOrEmpty(Context.Session.GetString("Usuario")))
+                    {
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item d-flex align-items-center me-3">
+                                <span class="text-dark">
+                                    <i class="bi bi-person-circle"></i>
+                                    @Context.Session.GetString("Usuario")
+                                    <span class="badge bg-secondary">@Context.Session.GetString("Rol")</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-danger btn-sm" asp-controller="Login" asp-action="Salir">
+                                    <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    }
+
                 </div>
             </div>
         </nav>
@@ -66,5 +87,33 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Librería SweetAlert2 para pop-ups -->
+    <script src="https://jsdelivr.net"></script>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <script>
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Éxito!',
+                    text: '@Html.Raw(TempData["MensajeExito"])',
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+        </script>
+    }
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: '@Html.Raw(TempData["MensajeError"])'
+                });
+        </script>
+    }
+
 </body>
 </html>
