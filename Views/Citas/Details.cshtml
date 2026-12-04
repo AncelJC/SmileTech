@@ -15,10 +15,10 @@
                 <dd class="col-sm-9">@Model.Id</dd>
 
                 <dt class="col-sm-3">Paciente</dt>
-                <dd class="col-sm-9">@Model.Paciente?.Nombres @Model.Paciente?.Apellidos</dd>
+                <dd class="col-sm-9">@Model.NombrePaciente</dd>
 
                 <dt class="col-sm-3">Odontólogo</dt>
-                <dd class="col-sm-9">@Model.Odontologo?.Nombres @Model.Odontologo?.Apellidos</dd>
+                <dd class="col-sm-9">@Model.NombreOdontologo</dd>
 
                 <dt class="col-sm-3">Fecha y hora</dt>
                 <dd class="col-sm-9">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>

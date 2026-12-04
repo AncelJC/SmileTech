@@ -46,7 +46,7 @@
 
                     <div class="col-md-4 mb-3">
                         <label asp-for="DuracionMinutos" class="form-label">Duración (minutos)</label>
-                        <input asp-for="DuracionMinutos" type="number" min="1" class="form-control" />
+                        <input asp-for="DuracionMinutos" type="number" min="1" max="600" class="form-control" />
                         <span asp-validation-for="DuracionMinutos" class="text-danger"></span>
                     </div>
 
@@ -61,13 +61,13 @@
 
                     <div class="col-md-12 mb-3">
                         <label asp-for="Motivo" class="form-label">Motivo de la cita</label>
-                        <textarea asp-for="Motivo" rows="2" class="form-control"></textarea>
+                        <textarea asp-for="Motivo" rows="2" maxlength="500" class="form-control"></textarea>
                         <span asp-validation-for="Motivo" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-12 mb-3">
                         <label asp-for="Observaciones" class="form-label">Observaciones</label>
-                        <textarea asp-for="Observaciones" rows="2" class="form-control"></textarea>
+                        <textarea asp-for="Observaciones" rows="2" maxlength="500" class="form-control"></textarea>
                         <span asp-validation-for="Observaciones" class="text-danger"></span>
                     </div>
 
