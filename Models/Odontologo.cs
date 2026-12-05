@@ -33,8 +33,9 @@ namespace SmileTech.Models
 
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
 
-        // Navegación
-        public ICollection<Cita> Citas { get; set; } = new List<Cita>();
-        public ICollection<HorarioOdontologo> Horarios { get; set; } = new List<HorarioOdontologo>();
+        // Navegación nullable: no llegan del formulario y evitan el
+        // [Required] implícito de MVC con Nullable=enable.
+        public ICollection<Cita>? Citas { get; set; } = new List<Cita>();
+        public ICollection<HorarioOdontologo>? Horarios { get; set; } = new List<HorarioOdontologo>();
     }
 }

@@ -114,6 +114,12 @@ public class PacientesController : Controller
             return NotFound();
         }
 
+        // Si el campo oculto no llega con valor, se asigna ANTES de validar.
+        if (paciente.FechaRegistro == default)
+        {
+            paciente.FechaRegistro = DateTime.Now;
+        }
+
         Normalizar(paciente);
 
         ValidarReglasDeNegocio(paciente);
