@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = ViewData["Modulo"];
+    var modulo = (string)(ViewData["Modulo"] ?? "Módulo");
+    var icono = (string)(ViewData["Icono"] ?? "bi-tools");
+    var descripcion = (string)(ViewData["Descripcion"] ?? "Este módulo está en desarrollo y estará disponible próximamente.");
+}
+
+<div class="st-builder-card">
+    <div class="st-builder-icon"><i class="bi @icono"></i></div>
+    <h2>@modulo</h2>
+    <p class="mb-1"><span class="st-catalog-badge">Módulo en construcción</span></p>
+    <p>@descripcion</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">
+        <i class="bi bi-arrow-left me-1"></i> Volver al panel principal
+    </a>
+</div>

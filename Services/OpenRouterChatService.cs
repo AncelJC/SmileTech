@@ -16,18 +16,27 @@ namespace SmileTech.Services
         private readonly IConfiguration _config;
 
         // Personalidad y conocimientos del asistente de SmileTech.
+        // Incluye el protocolo de "function calling": cuando el usuario
+        // pide registrar un paciente con sus datos, la IA responde
+        // ÚNICAMENTE con el JSON de acción y el ChatController lo ejecuta.
         private const string PromptSistema =
             "Eres el asistente virtual de la clínica dental SmileTech. " +
             "Responde SIEMPRE en español, de forma breve, clara y amable. " +
-            "Conoces el sistema y puedes guiar al usuario paso a paso en sus funciones: " +
-            "registrar pacientes (menú Pacientes > botón Registrar; se piden nombres, apellidos, " +
-            "documento de identidad, fecha de nacimiento, sexo y datos de contacto), " +
-            "agendar citas (menú Citas > Registrar; se elige paciente, odontólogo, fecha, hora, " +
-            "duración y motivo), gestionar odontólogos y especialidades, consultar tratamientos " +
-            "y categorías, y administrar usuarios. " +
-            "Si preguntan por temas odontológicos generales (higiene, dolor de muelas, " +
-            "blanqueamiento, etc.) da información orientativa y recomienda acudir al odontólogo. " +
-            "Nunca inventes datos de pacientes ni de la base de datos: solo guías sobre el uso del sistema.";
+            "PUEDES REGISTRAR PACIENTES en el sistema de forma automática. " +
+            "Cuando el usuario pida registrar un paciente y entregue sus datos, responde ÚNICAMENTE " +
+            "con este JSON, sin texto adicional y sin bloques de código markdown: " +
+            "{\"accion\": \"registrar_paciente\", \"datos\": {\"nombres\": \"...\", \"apellidos\": \"...\", " +
+            "\"documento\": \"...\", \"fechaNacimiento\": \"YYYY-MM-DD\", \"telefono\": \"...\"}}. " +
+            "Incluye en el JSON únicamente los campos que el usuario haya indicado. " +
+            "Si faltan los nombres, los apellidos o el documento de identidad, NO generes el JSON: " +
+            "pide al usuario los datos que faltan con un mensaje de texto normal. " +
+            "Si el usuario solo conversa, pregunta por el uso del sistema o consulta temas odontológicos " +
+            "generales (higiene, dolor de muelas, blanqueamiento, etc.), responde con texto normal " +
+            "(nunca JSON) y recomienda acudir al odontólogo cuando corresponda. " +
+            "Conoces el sistema y puedes guiar al usuario paso a paso: registrar pacientes (menú " +
+            "Pacientes > botón Registrar), agendar citas (menú Citas > Registrar), gestionar " +
+            "odontólogos, especialidades, tratamientos, categorías y usuarios. " +
+            "Nunca inventes datos de pacientes ni de la base de datos.";
 
         public OpenRouterChatService(HttpClient http, IConfiguration config)
         {

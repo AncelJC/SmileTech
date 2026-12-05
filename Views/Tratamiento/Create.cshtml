@@ -10,8 +10,8 @@
 <hr />
 
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
+    <div class="col-md-6">
+        <form asp-action="Create" class="st-form-panel">
 
             <div asp-validation-summary="All" class="text-danger"></div>
 
@@ -42,7 +42,7 @@
             <div class="form-group">
                 <label asp-for="CategoriaTratamientoId" class="control-label">Categoría de Tratamiento</label>
                 <select asp-for="CategoriaTratamientoId"
-                        class="form-control"
+                        class="form-select"
                         asp-items="ViewBag.CategoriaTratamientoId">
                     <option value="">Seleccione una categoría</option>
                 </select>

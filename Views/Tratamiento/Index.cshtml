@@ -1,89 +1,94 @@
 ﻿@model IEnumerable<SmileTech.Models.Tratamiento>
 
-
 @{
     ViewData["Title"] = "Tratamientos";
+    // Imágenes odontológicas de Unsplash para el catálogo visual.
+    // Se asignan por Id para que cada tarjeta muestre una foto distinta.
+    var imagenes = new[]
+    {
+        "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=500",
+        "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=500",
+        "https://images.unsplash.com/photo-1609840114035-3c981bba2c79?w=500",
+        "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=500",
+        "https://images.unsplash.com/photo-1588771934400-78be4d3e1b5c?w=500"
+    };
 }
 
-<h1>Tratamientos</h1>
+<div class="st-page-header">
+    <div>
+        <h1><i class="bi bi-capsule me-2 text-primary"></i>Catálogo de Tratamientos</h1>
+        <p class="st-subtitle">Procedimientos odontológicos disponibles en la clínica</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary px-3">
+        <i class="bi bi-plus-lg me-1"></i> Nuevo tratamiento
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-success">Crear nuevo Tratamiento</a>
-</p>
-
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Precio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DuracionMinutos)
-            </th>
-            <th>
-                Categoría
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @if (Model != null && Model.Any())
+@if (Model != null && Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
         {
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Nombre)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Descripcion)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Precio)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.DuracionMinutos) min
-                    </td>
-                    <td>
-                        @(item.Categoria?.Nombre ?? "Sin categoría")
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Activo)
-                    </td>
-                    <td> <a class="btn btn-sm btn-primary" asp-action="Edit"
-                           asp-route-id="@item.Id">Editar</a>
-
-                        <a class="btn btn-sm btn-warning" asp-action="Details"
-                           asp-route-id="@item.Id">Detalles</a>
-
-                        <a class="btn btn-sm btn-danger" asp-action="Delete"
-                           asp-route-id="@item.Id">Eliminar</a>
-                    </td>
-                </tr>
-            }
+            var urlImagen = string.IsNullOrWhiteSpace(item.ImagenUrl)
+                ? imagenes[item.Id % imagenes.Length]
+                : item.ImagenUrl;
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="st-catalog-card">
+                    <div class="st-catalog-img">
+                        <img src="@urlImagen"
+                             alt="Imagen de @item.Nombre"
+                             onerror="this.style.display='none'; this.parentElement.querySelector('.bi').style.display='block';" />
+                        <i class="bi bi-heart-pulse" style="display:none;"></i>
+                    </div>
+                    <div class="st-catalog-body">
+                        <div class="st-catalog-title">@item.Nombre</div>
+                        <div class="st-catalog-meta">
+                            <span class="st-catalog-badge">
+                                @(item.Categoria?.Nombre ?? "Sin categoría")
+                            </span>
+                            @if (!item.Activo)
+                            {
+                                <span class="st-catalog-badge inactivo">Inactivo</span>
+                            }
+                        </div>
+                        <div class="st-catalog-desc">
+                            @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción." : item.Descripcion)
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="st-catalog-price">S/ @item.Precio.ToString("N2")</span>
+                            <span class="text-muted small">
+                                <i class="bi bi-clock me-1"></i>@item.DuracionMinutos min
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-primary flex-fill" asp-action="Edit" asp-route-id="@item.Id">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.Id">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
-        else
-        {
-            <tr>
-                <td colspan="7">No hay tratamientos registrados.</td>
-            </tr>
-        }
-    </tbody>
-</table>
+    </div>
+}
+else
+{
+    <div class="st-builder-card">
+        <div class="st-builder-icon"><i class="bi bi-capsule"></i></div>
+        <h2>No hay tratamientos registrados</h2>
+        <p>Usa el botón <strong>Nuevo tratamiento</strong> para agregar el primero al catálogo.</p>
+    </div>
+}
 
 @if (ViewBag.TotalPaginas > 1)
 {
-    <nav>
+    <nav class="mt-4">
         <ul class="pagination justify-content-center">
 
             <li class="page-item @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
