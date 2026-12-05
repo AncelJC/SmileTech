@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE sp_editar_tratamiento
+CREATE PROCEDURE sp_editar_tratamiento
 	@Id					INT,
 	@Nombre				VARCHAR(100),
 	@Descripcion		VARCHAR(MAX),
