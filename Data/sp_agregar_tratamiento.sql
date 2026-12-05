@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE sp_agregar_tratamiento
+CREATE PROCEDURE sp_agregar_tratamiento
 (
 	@Nombre					NVARCHAR(150),
 	@Descripcion			NVARCHAR(100),

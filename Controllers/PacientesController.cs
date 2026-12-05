@@ -230,30 +230,27 @@ public class PacientesController : Controller
     }
 
     // Traduce los errores del motor de base de datos a mensajes claros.
-    private static string TraducirError(SqlException ex)
+      private static string TraducirError(SqlException ex)
     {
         switch (ex.Number)
         {
-            // Errores 50001-50009: validaciones lanzadas con ;THROW
-            // dentro de los stored procedures (sp_insertar/actualizar_pacientes
-            // y sp_insertar/actualizar_citas). Se muestra el mensaje real del SP.
-            case 50001: // Documento duplicado / paciente u odontólogo inválido
-            case 50002: // Nombres obligatorios / odontólogo inválido
-            case 50003: // Apellidos obligatorios / cita traslapada
-            case 50004: // Documento o motivo obligatorio
-            case 50005: // Documento o estado con formato inválido
-            case 50006: // Fecha de nacimiento / fecha de cita obligatoria
-            case 50007: // Fecha de nacimiento futura / duración fuera de rango
-            case 50008: // Teléfono con caracteres no numéricos / cita en el pasado
-            case 50009: // Teléfono de emergencia con caracteres no numéricos
-                return ex.Message;
+            case 50001: 
+            case 50002: 
+            case 50003: 
+            case 50004: 
+            case 50005: 
+            case 50006: 
+            case 50007: 
+            case 50008: 
+            case 50009: 
+                return ex.Message; // Muestra el mensaje exacto del Stored Procedure
             case 2601:
-            case 2627: // Índice único de DocumentoIdentidad
+            case 2627: 
                 return "Ya existe un paciente registrado con ese documento de identidad.";
-            case 547: // Violación de llave foránea
+            case 547: 
                 return "No se puede completar la operación porque el registro está relacionado con otros datos.";
             default:
-                return "Ocurrió un error al guardar los datos. Verifique la información e intente nuevamente.";
+                return "Error en base de datos: " + ex.Message; // Muestra el error real si es otro
         }
     }
 }
