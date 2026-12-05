@@ -1,75 +1,62 @@
-CREATE PROCEDURE sp_agregar_especialdad
+USE [smilebd];
+GO
+
+-- 1. Agregar Especialidad
+DROP PROCEDURE IF EXISTS [dbo].[sp_agregar_especialdad];
+GO
+CREATE PROCEDURE [dbo].[sp_agregar_especialdad]
 (
-	@Nombre NVARCHAR(100) = NULL,
-	@Descripcion NVARCHAR(255) = NULL,
-	@Activo BIT = NULL
+	@Nombre NVARCHAR(100),
+	@Descripcion NVARCHAR(255),
+	@Activo BIT
 )
 AS
-	INSERT INTO Especialidades(
-		Nombre,
-		Descripcion,
-		Activo
-	)
-	VALUES 
-	(
-		@Nombre,
-		@Descripcion,
-		@Activo
-	)
+BEGIN
+	INSERT INTO [dbo].[Especialidades] ([Nombre], [Descripcion], [Activo])
+	VALUES (@Nombre, @Descripcion, @Activo);
+END;
+GO
 
-CREATE PROCEDURE sp_agregar_especialdad
-(
-	@Nombre NVARCHAR(100) = NULL,
-	@Descripcion NVARCHAR(255) = NULL,
-	@Activo BIT = NULL
-)
-AS
-	INSERT INTO Especialidades(
-		Nombre,
-		Descripcion,
-		Activo
-	)
-	VALUES 
-	(
-		@Nombre,
-		@Descripcion,
-		@Activo
-	)
-
-
-CREATE PROCEDURE sp_cambiarEstado_especialdad
+-- 2. Cambiar Estado (Activar/Desactivar)
+DROP PROCEDURE IF EXISTS [dbo].[sp_cambiarEstado_especialdad];
+GO
+CREATE PROCEDURE [dbo].[sp_cambiarEstado_especialdad]
     @Id     INT,
     @Activo BIT
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    UPDATE [dbo].[Especialidades]
-    SET [Activo] = @Activo
-    WHERE [Id] = @Id;
-
+    UPDATE [dbo].[Especialidades] SET [Activo] = @Activo WHERE [Id] = @Id;
     SELECT @@ROWCOUNT AS [FilasAfectadas];
 END;
+GO
 
-
-CREATE PROCEDURE sp_eliminar_especialdad    
-@Id INT
+-- 3. Eliminar
+DROP PROCEDURE IF EXISTS [dbo].[sp_eliminar_especialdad];
+GO
+CREATE PROCEDURE [dbo].[sp_eliminar_especialdad]
+    @Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    DELETE FROM [dbo].[Especialidades]
-    WHERE [Id] = @Id;
-
+    DELETE FROM [dbo].[Especialidades] WHERE [Id] = @Id;
     SELECT @@ROWCOUNT AS [FilasAfectadas];
 END;
+GO
 
-CREATE PROCEDURE sp_listar_especialdad
+-- 4. Listar Simple (Corregido el plural de la tabla)
+DROP PROCEDURE IF EXISTS [dbo].[sp_listar_especialdad];
+GO
+CREATE PROCEDURE [dbo].[sp_listar_especialdad]
 AS
 BEGIN
-	SELECT * FROM Especialidad
-END
+	SELECT * FROM [dbo].[Especialidades];
+END;
+GO
 
+-- 5. Listar Paginados (El que te daba error en la web)
+DROP PROCEDURE IF EXISTS [dbo].[sp_listar_especialdad_paginados];
+GO
 CREATE PROCEDURE [dbo].[sp_listar_especialdad_paginados]
 (
     @pageSize    INT = 5,
@@ -80,51 +67,35 @@ CREATE PROCEDURE [dbo].[sp_listar_especialdad_paginados]
 AS
 BEGIN
     SET NOCOUNT ON;
-
     IF @page < 1 SET @page = 1;
     IF @pageSize < 1 SET @pageSize = 5;
-
     DECLARE @inicio INT = (@page - 1) * @pageSize;
 
-    -- 1. Registros de la página solicitada
-    SELECT
-        [Id],
-        [Nombre],
-        [Descripcion],
-        [Activo]
+    SELECT [Id], [Nombre], [Descripcion], [Activo]
     FROM [dbo].[Especialidades]
     WHERE (@SoloActivos IS NULL OR [Activo] = @SoloActivos)
-      AND (
-            @Buscar IS NULL
-            OR [Nombre] LIKE N'%' + @Buscar + N'%'
-            OR [Descripcion] LIKE N'%' + @Buscar + N'%'
-          )
+      AND (@Buscar IS NULL OR [Nombre] LIKE N'%' + @Buscar + N'%' OR [Descripcion] LIKE N'%' + @Buscar + N'%')
     ORDER BY [Nombre] ASC, [Id] ASC
     OFFSET @inicio ROWS
     FETCH NEXT @pageSize ROWS ONLY;
 
-    -- 2. Total de registros que cumplen el filtro
     SELECT COUNT(*) AS [TotalRegistros]
     FROM [dbo].[Especialidades]
     WHERE (@SoloActivos IS NULL OR [Activo] = @SoloActivos)
-      AND (
-            @Buscar IS NULL
-            OR [Nombre] LIKE N'%' + @Buscar + N'%'
-            OR [Descripcion] LIKE N'%' + @Buscar + N'%'
-          );
+      AND (@Buscar IS NULL OR [Nombre] LIKE N'%' + @Buscar + N'%' OR [Descripcion] LIKE N'%' + @Buscar + N'%');
 END;
+GO
 
-CREATE PROCEDURE sp_obtenerPorId_especialdad
+-- 6. Obtener por ID
+DROP PROCEDURE IF EXISTS [dbo].[sp_obtenerPorId_especialdad];
+GO
+CREATE PROCEDURE [dbo].[sp_obtenerPorId_especialdad]
     @Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    SELECT
-        [Id],
-        [Nombre],
-        [Descripcion],
-        [Activo]
+    SELECT [Id], [Nombre], [Descripcion], [Activo]
     FROM [dbo].[Especialidades]
     WHERE [Id] = @Id;
 END;
+GO
