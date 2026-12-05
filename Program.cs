@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SmileTech.Data;
 using SmileTech.Repository;
+using SmileTech.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,9 @@ builder.Services.AddScoped<TratamientoRepository>();
 builder.Services.AddScoped<CategoriaTratamientoRepository>();
 builder.Services.AddScoped<HorarioOdontologoRepository>();
 builder.Services.AddScoped<UsuarioRepository>();
+
+// Chat IA: servicio de OpenRouter (la API key se coloca en appsettings.json).
+builder.Services.AddHttpClient<OpenRouterChatService>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews().AddSessionStateTempDataProvider();
