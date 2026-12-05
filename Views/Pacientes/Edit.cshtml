@@ -10,7 +10,7 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
-            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="st-form-panel">
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
                 <input type="hidden" asp-for="Id" />
                 <input type="hidden" asp-for="FechaRegistro" />

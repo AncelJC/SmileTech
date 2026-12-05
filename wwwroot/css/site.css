@@ -20,3 +20,501 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* ===== ESTILOS DEL DASHBOARD (extraídos de Home/Index.cshtml) ===== */
+:root {
+        --st-bg: #f4f7fb;
+        --st-surface: #ffffff;
+        --st-primary: #1769aa;
+        --st-primary-dark: #104e80;
+        --st-accent: #2596be;
+        --st-text: #1e293b;
+        --st-muted: #64748b;
+        --st-border: #e2e8f0;
+        --st-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+        --st-shadow-hover: 0 10px 24px rgba(23, 105, 170, 0.11);
+    }
+
+    .st-dashboard {
+        padding: 24px;
+        background-color: var(--st-bg);
+        min-height: 100vh;
+        color: var(--st-text);
+    }
+
+    /* Hero / Bienvenida */
+    .st-hero {
+        background: linear-gradient(125deg, #125891 0%, var(--st-primary) 52%, var(--st-accent) 100%);
+        color: #fff;
+        padding: 28px 32px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 25px rgba(23, 105, 170, 0.18);
+    }
+
+    .st-hero-title {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+    }
+
+    .st-hero-sub {
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 640px;
+        margin-bottom: 16px;
+        font-size: 0.96rem;
+    }
+
+    .st-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .st-hero-graphic {
+        width: 112px;
+        height: 112px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 54px;
+        color: #fff;
+    }
+
+    /* Títulos de sección */
+    .st-section-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .st-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--st-text);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Tarjetas KPI */
+    .st-stat-card {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: var(--st-shadow);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+        .st-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--st-shadow-hover);
+        }
+
+    .st-stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+    }
+
+    .st-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+
+    .st-stat-tag {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+    }
+
+    .st-stat-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--st-text);
+        margin-bottom: 4px;
+    }
+
+    .st-stat-label {
+        color: var(--st-muted);
+        font-size: 0.86rem;
+    }
+
+    /* Pestañas de módulos */
+    .st-nav-pills .nav-link {
+        color: var(--st-muted);
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 7px 14px;
+        transition: all 0.18s ease;
+    }
+
+        .st-nav-pills .nav-link:hover {
+            color: var(--st-primary);
+            border-color: #bfd9ef;
+        }
+
+        .st-nav-pills .nav-link.active {
+            background-color: var(--st-primary);
+            border-color: var(--st-primary);
+            color: #fff;
+        }
+
+    /* Tarjetas de módulos */
+    .st-module-card {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--st-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .st-module-card:hover,
+        .st-module-card:focus-visible {
+            transform: translateY(-3px);
+            border-color: #9ec5e6;
+            box-shadow: var(--st-shadow-hover);
+            color: inherit;
+            outline: none;
+        }
+
+    .st-module-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: #eaf3fc;
+        color: var(--st-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .st-module-card:hover .st-module-icon {
+        background: var(--st-primary);
+        color: #fff;
+    }
+
+    .st-module-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: var(--st-text);
+    }
+
+    .st-module-desc {
+        font-size: 0.8rem;
+        color: var(--st-muted);
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Paneles inferiores */
+    .st-panel {
+        background: var(--st-surface);
+        border: 1px solid var(--st-border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--st-shadow);
+        height: 100%;
+    }
+
+    .st-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #e0f0fc;
+        color: var(--st-primary-dark);
+        font-weight: 700;
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .st-table th {
+        color: var(--st-muted);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        border-top: none;
+        padding-bottom: 12px;
+    }
+
+    .st-table td {
+        font-size: 0.87rem;
+        vertical-align: middle;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        border-color: #f1f5f9;
+    }
+
+    .st-activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+        .st-activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+    .st-activity-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf3fc;
+        color: var(--st-primary);
+        font-size: 1rem;
+    }
+
+    @@media (max-width: 768px) {
+        .st-dashboard {
+            padding: 14px;
+        }
+
+        .st-hero {
+            padding: 22px 20px;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .st-stat-card,
+        .st-module-card,
+        .st-module-icon,
+        .st-nav-pills .nav-link {
+            transition: none;
+        }
+    }
+
+/* ============================================================
+   ESTILOS GLOBALES MODERNOS (aplican a todo el sistema)
+   ============================================================ */
+body {
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  background-color: #f4f7fb;
+}
+
+/* Tarjetas genéricas con sombra suave y bordes redondeados */
+.st-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.st-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(23, 105, 170, 0.11);
+}
+
+/* Encabezados de sección dentro de páginas normales */
+.st-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+.st-page-header h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1e293b;
+  margin: 0;
+}
+.st-page-header .st-subtitle {
+  color: #64748b;
+  margin: 2px 0 0;
+  font-size: .95rem;
+}
+
+/* Formularios modernos (Create/Edit de todos los módulos) */
+.st-form-panel {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+  padding: 24px;
+}
+.st-form-panel label {
+  font-weight: 600;
+  color: #334155;
+}
+.st-form-panel .form-control,
+.st-form-panel .form-select {
+  border-radius: 10px;
+  border-color: #dbe3ec;
+  padding: .55rem .8rem;
+}
+.st-form-panel .form-control:focus,
+.st-form-panel .form-select:focus {
+  border-color: #2596be;
+  box-shadow: 0 0 0 .2rem rgba(37, 150, 190, .12);
+}
+
+/* Botones: bordes redondeados + efecto hover */
+.btn {
+  border-radius: 10px;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15,23,42,.10); }
+.btn-primary { background-color: #1769aa; border-color: #1769aa; }
+.btn-primary:hover { background-color: #104e80; border-color: #104e80; }
+.btn-success:hover { filter: brightness(1.05); }
+
+/* ============================================================
+   CATÁLOGO DE TRATAMIENTOS (tarjetas con imagen)
+   ============================================================ */
+.st-catalog-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.st-catalog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(23, 105, 170, 0.14);
+}
+.st-catalog-img {
+  height: 160px;
+  width: 100%;
+  object-fit: cover;
+  background: linear-gradient(125deg, #125891 0%, #2596be 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-catalog-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.st-catalog-img .bi {
+  font-size: 3.2rem;
+  color: #fff;
+  opacity: .85;
+}
+.st-catalog-body {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.st-catalog-title {
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+.st-catalog-desc {
+  color: #64748b;
+  font-size: .88rem;
+  flex: 1;
+  margin-bottom: 10px;
+}
+.st-catalog-price {
+  font-weight: 700;
+  color: #1769aa;
+  font-size: 1.15rem;
+}
+.st-catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.st-catalog-badge {
+  font-size: .75rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #e5f1ff;
+  color: #1d6ec2;
+  font-weight: 600;
+}
+.st-catalog-badge.inactivo {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Página "Módulo en construcción" */
+.st-builder-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  padding: 42px 28px;
+  text-align: center;
+  max-width: 620px;
+  margin: 30px auto;
+}
+.st-builder-icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  color: #fff;
+  background: linear-gradient(125deg, #125891 0%, #2596be 100%);
+  box-shadow: 0 10px 25px rgba(23, 105, 170, 0.25);
+  margin-bottom: 18px;
+}
+.st-builder-card h2 {
+  font-weight: 700;
+  color: #1e293b;
+}
+.st-builder-card p {
+  color: #64748b;
+}
