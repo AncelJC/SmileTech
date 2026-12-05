@@ -61,9 +61,14 @@ namespace SmileTech.Models
 
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
 
-        // Navegación
-        public AntecedenteMedico AntecedenteMedico { get; set; }
-        public ICollection<Cita> Citas { get; set; } = new List<Cita>();
-        public ICollection<HistoriaClinica> HistoriasClinicas { get; set; } = new List<HistoriaClinica>();
+        // Navegación.
+        // Nullable (?): son propiedades de navegación que NO llegan del
+        // formulario. Con <Nullable>enable</Nullable>, MVC agrega un
+        // [Required] implícito a las propiedades de referencia no-nullables,
+        // lo que generaba el error "The AntecedenteMedico field is required"
+        // al guardar. El SP sp_insertar_pacientes no recibe estos campos.
+        public AntecedenteMedico? AntecedenteMedico { get; set; }
+        public ICollection<Cita>? Citas { get; set; } = new List<Cita>();
+        public ICollection<HistoriaClinica>? HistoriasClinicas { get; set; } = new List<HistoriaClinica>();
     }
 }

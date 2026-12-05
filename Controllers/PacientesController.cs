@@ -57,10 +57,15 @@ public class PacientesController : Controller
     // POST: PACIENTES/Create
     // Guarda a través del stored procedure sp_insertar_pacientes,
     // que valida documentos duplicados en la base de datos.
+    // El [Bind] NO incluye navegaciones (AntecedenteMedico, Citas,
+    // HistoriasClinicas): se asignan por separado y evita over-posting.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro")] Paciente paciente)
     {
+        // Se asigna ANTES de validar para que el campo siempre tenga valor.
+        paciente.FechaRegistro = DateTime.Now;
+
         Normalizar(paciente);
 
         ValidarReglasDeNegocio(paciente);
@@ -69,7 +74,6 @@ public class PacientesController : Controller
         {
             try
             {
-                paciente.FechaRegistro = DateTime.Now;
                 await _repo.InsertarPaciente(paciente);
                 TempData["Mensaje"] = "Paciente registrado correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -230,7 +234,18 @@ public class PacientesController : Controller
     {
         switch (ex.Number)
         {
-            case 50001: // THROW del SP: documento duplicado
+            // Errores 50001-50009: validaciones lanzadas con ;THROW
+            // dentro de los stored procedures (sp_insertar/actualizar_pacientes
+            // y sp_insertar/actualizar_citas). Se muestra el mensaje real del SP.
+            case 50001: // Documento duplicado / paciente u odontólogo inválido
+            case 50002: // Nombres obligatorios / odontólogo inválido
+            case 50003: // Apellidos obligatorios / cita traslapada
+            case 50004: // Documento o motivo obligatorio
+            case 50005: // Documento o estado con formato inválido
+            case 50006: // Fecha de nacimiento / fecha de cita obligatoria
+            case 50007: // Fecha de nacimiento futura / duración fuera de rango
+            case 50008: // Teléfono con caracteres no numéricos / cita en el pasado
+            case 50009: // Teléfono de emergencia con caracteres no numéricos
                 return ex.Message;
             case 2601:
             case 2627: // Índice único de DocumentoIdentidad

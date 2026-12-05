@@ -8,11 +8,13 @@ namespace SmileTech.Models
 
         [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un paciente.")]
         public int PacienteId { get; set; }
-        public Paciente Paciente { get; set; }
+        // Navegación nullable: no llegan del formulario y evitan el
+        // [Required] implícito de MVC con Nullable=enable.
+        public Paciente? Paciente { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un odontólogo.")]
         public int OdontologoId { get; set; }
-        public Odontologo Odontologo { get; set; }
+        public Odontologo? Odontologo { get; set; }
 
         [DataType(DataType.DateTime)]
         [Display(Name = "Fecha y hora")]

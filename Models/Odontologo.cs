@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmileTech.Models
 {
@@ -25,7 +25,9 @@ namespace SmileTech.Models
         public string Email { get; set; }
 
         public int EspecialidadId { get; set; }
-        public Especialidad Especialidad { get; set; }
+
+        // Navegación nullable: evita el [Required] implícito de MVC.
+        public Especialidad? Especialidad { get; set; }
 
         public bool Activo { get; set; } = true;
 
