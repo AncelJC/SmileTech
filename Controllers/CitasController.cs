@@ -68,6 +68,9 @@ public class CitasController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,PacienteId,OdontologoId,FechaHora,DuracionMinutos,Estado,Motivo,Observaciones,Activo")] Cita cita)
     {
+        // Se asigna ANTES de validar para que el campo siempre tenga valor.
+        cita.FechaCreacion = DateTime.Now;
+
         Normalizar(cita);
 
         ValidarReglasDeNegocio(cita, esNueva: true);
@@ -76,7 +79,6 @@ public class CitasController : Controller
         {
             try
             {
-                cita.FechaCreacion = DateTime.Now;
                 await _repo.InsertarCita(cita);
                 TempData["Mensaje"] = "Cita registrada correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -119,6 +121,9 @@ public class CitasController : Controller
         {
             return NotFound();
         }
+
+        // Fecha de modificación se asigna ANTES de validar.
+        cita.FechaModificacion = DateTime.Now;
 
         Normalizar(cita);
 

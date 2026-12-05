@@ -83,6 +83,9 @@ public class OdontologoesController : Controller
         [Bind("Nombres,Apellidos,DocumentoIdentidad,NumeroColegiatura,Telefono,Email,EspecialidadId,Activo")]
         Odontologo odontologo)
     {
+        // Se asigna ANTES de validar para que el campo siempre tenga valor.
+        odontologo.FechaRegistro = DateTime.Now;
+
         if (ModelState.IsValid)
         {
             try
@@ -101,6 +104,11 @@ public class OdontologoesController : Controller
                     "",
                     "El documento de identidad o número de colegiatura ya está registrado."
                 );
+            }
+            catch (SqlException ex)
+            {
+                // Muestra los errores reales del Stored Procedure (50001-50009)
+                ModelState.AddModelError("", TraducirError(ex));
             }
         }
 
@@ -142,6 +150,12 @@ public class OdontologoesController : Controller
         if (id != odontologo.Id)
             return NotFound();
 
+        // Fecha de registro se conserva; si no llega, se asigna ANTES de validar.
+        if (odontologo.FechaRegistro == default)
+        {
+            odontologo.FechaRegistro = DateTime.Now;
+        }
+
         if (ModelState.IsValid)
         {
             try
@@ -163,6 +177,11 @@ public class OdontologoesController : Controller
                     "",
                     "El documento de identidad o número de colegiatura ya pertenece a otro odontólogo."
                 );
+            }
+            catch (SqlException ex)
+            {
+                // Muestra los errores reales del Stored Procedure (50001-50009)
+                ModelState.AddModelError("", TraducirError(ex));
             }
         }
 
@@ -228,5 +247,19 @@ public class OdontologoesController : Controller
             "Id",
             "Nombre"
         );
+    }
+
+    // Traduce los errores del motor de base de datos a mensajes claros.
+    private static string TraducirError(SqlException ex)
+    {
+        if (ex.Number >= 50001 && ex.Number <= 50009)
+        {
+            return ex.Message; // Mensaje exacto del Stored Procedure
+        }
+        if (ex.Number == 547)
+        {
+            return "La especialidad indicada no existe o el registro está relacionado con otros datos.";
+        }
+        return "Error al guardar el odontólogo: " + ex.Message;
     }
 }

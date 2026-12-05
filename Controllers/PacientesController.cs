@@ -57,10 +57,15 @@ public class PacientesController : Controller
     // POST: PACIENTES/Create
     // Guarda a través del stored procedure sp_insertar_pacientes,
     // que valida documentos duplicados en la base de datos.
+    // El [Bind] NO incluye navegaciones (AntecedenteMedico, Citas,
+    // HistoriasClinicas): se asignan por separado y evita over-posting.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Nombres,Apellidos,DocumentoIdentidad,FechaNacimiento,Sexo,Direccion,Telefono,Email,Ocupacion,ContactoEmergencia,TelefonoEmergencia,Activo,FechaRegistro")] Paciente paciente)
     {
+        // Se asigna ANTES de validar para que el campo siempre tenga valor.
+        paciente.FechaRegistro = DateTime.Now;
+
         Normalizar(paciente);
 
         ValidarReglasDeNegocio(paciente);
@@ -69,7 +74,6 @@ public class PacientesController : Controller
         {
             try
             {
-                paciente.FechaRegistro = DateTime.Now;
                 await _repo.InsertarPaciente(paciente);
                 TempData["Mensaje"] = "Paciente registrado correctamente.";
                 return RedirectToAction(nameof(Index));
@@ -108,6 +112,12 @@ public class PacientesController : Controller
         if (id != paciente.Id)
         {
             return NotFound();
+        }
+
+        // Si el campo oculto no llega con valor, se asigna ANTES de validar.
+        if (paciente.FechaRegistro == default)
+        {
+            paciente.FechaRegistro = DateTime.Now;
         }
 
         Normalizar(paciente);

@@ -53,11 +53,11 @@ public class EspecialidadsController : Controller
     }
 
     // POST: ESPECIALIDADS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // El [Bind] NO incluye la navegación Odontologos: no se debe bindear
+    // una colección de entidades desde un formulario simple (over-posting).
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Nombre,Descripcion,Activo,Odontologos")] Especialidad especialidad)
+    public async Task<IActionResult> Create([Bind("Id,Nombre,Descripcion,Activo")] Especialidad especialidad)
     {
         if (ModelState.IsValid)
         {
@@ -85,11 +85,10 @@ public class EspecialidadsController : Controller
     }
 
     // POST: ESPECIALIDADS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // El [Bind] NO incluye la navegación Odontologos (over-posting).
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Nombre,Descripcion,Activo,Odontologos")] Especialidad especialidad)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Nombre,Descripcion,Activo")] Especialidad especialidad)
     {
         if (id != especialidad.Id)
         {

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SmileTech.Models
 {
@@ -25,14 +25,17 @@ namespace SmileTech.Models
         public string Email { get; set; }
 
         public int EspecialidadId { get; set; }
-        public Especialidad Especialidad { get; set; }
+
+        // Navegación nullable: evita el [Required] implícito de MVC.
+        public Especialidad? Especialidad { get; set; }
 
         public bool Activo { get; set; } = true;
 
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
 
-        // Navegación
-        public ICollection<Cita> Citas { get; set; } = new List<Cita>();
-        public ICollection<HorarioOdontologo> Horarios { get; set; } = new List<HorarioOdontologo>();
+        // Navegación nullable: no llegan del formulario y evitan el
+        // [Required] implícito de MVC con Nullable=enable.
+        public ICollection<Cita>? Citas { get; set; } = new List<Cita>();
+        public ICollection<HorarioOdontologo>? Horarios { get; set; } = new List<HorarioOdontologo>();
     }
 }
