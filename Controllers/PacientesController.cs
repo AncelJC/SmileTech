@@ -226,19 +226,27 @@ public class PacientesController : Controller
     }
 
     // Traduce los errores del motor de base de datos a mensajes claros.
-    private static string TraducirError(SqlException ex)
+      private static string TraducirError(SqlException ex)
     {
         switch (ex.Number)
         {
-            case 50001: // THROW del SP: documento duplicado
-                return ex.Message;
+            case 50001: 
+            case 50002: 
+            case 50003: 
+            case 50004: 
+            case 50005: 
+            case 50006: 
+            case 50007: 
+            case 50008: 
+            case 50009: 
+                return ex.Message; // Muestra el mensaje exacto del Stored Procedure
             case 2601:
-            case 2627: // Índice único de DocumentoIdentidad
+            case 2627: 
                 return "Ya existe un paciente registrado con ese documento de identidad.";
-            case 547: // Violación de llave foránea
+            case 547: 
                 return "No se puede completar la operación porque el registro está relacionado con otros datos.";
             default:
-                return "Ocurrió un error al guardar los datos. Verifique la información e intente nuevamente.";
+                return "Error en base de datos: " + ex.Message; // Muestra el error real si es otro
         }
     }
 }
