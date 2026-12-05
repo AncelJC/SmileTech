@@ -1,0 +1,140 @@
+@{
+    ViewData["Title"] = "Chat IA";
+    bool apiConfigurada = (bool)(ViewBag.ApiConfigurada ?? false);
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex align-items-center">
+                    <i class="bi bi-robot me-2 fs-5"></i>
+                    <strong>Asistente IA de SmileTech</strong>
+                </div>
+
+                @if (!apiConfigurada)
+                {
+                    <div class="alert alert-warning m-0 border-0 rounded-0">
+                        El asistente no está configurado. Abre <code>appsettings.json</code>, busca la sección
+                        <code>"OpenRouter"</code> y reemplaza <code>COLOCA_TU_API_KEY_AQUI</code> por tu API key
+                        (crea una gratis en <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>).
+                        Luego reinicia el proyecto. Ver <code>docs/CHAT_IA_CONFIG.md</code>.
+                    </div>
+                }
+
+                <div class="card-body" style="height: 430px; overflow-y: auto;" id="chatMensajes">
+                    <div class="d-flex mb-3">
+                        <div class="bg-light border rounded-3 p-2 px-3" style="max-width: 85%;">
+                            ¡Hola! Soy el asistente de SmileTech. Puedo ayudarte a registrar pacientes,
+                            agendar citas o responder dudas del sistema. ¿En qué te ayudo?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white">
+                    <form id="formChat" class="d-flex gap-2">
+                        <input type="text" id="txtMensaje" class="form-control"
+                               placeholder="Escribe tu mensaje... (ej. ¿cómo registro un paciente?)"
+                               autocomplete="off" maxlength="1000" />
+                        <button type="submit" class="btn btn-primary px-3" id="btnEnviar">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Token antiforgery para el POST del chat *@
+<form id="formToken" asp-controller="Chat" asp-action="Enviar" method="post" class="d-none">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+<script>
+    (function () {
+        const contenedor = document.getElementById('chatMensajes');
+        const txtMensaje = document.getElementById('txtMensaje');
+        const btnEnviar = document.getElementById('btnEnviar');
+
+        // Token antiforgery
+        const token = document.querySelector('#formToken input[name="__RequestVerificationToken"]').value;
+
+        // Historial en memoria (solo del navegador, se reinicia al recargar).
+        const historial = [];
+
+        function agregarBurbuja(texto, esUsuario) {
+            const fila = document.createElement('div');
+            fila.className = 'd-flex mb-3 ' + (esUsuario ? 'justify-content-end' : '');
+            const burbuja = document.createElement('div');
+            burbuja.className = esUsuario
+                ? 'bg-primary text-white rounded-3 p-2 px-3'
+                : 'bg-light border rounded-3 p-2 px-3';
+            burbuja.style.maxWidth = '85%';
+            burbuja.style.whiteSpace = 'pre-wrap';
+            burbuja.textContent = texto;
+            fila.appendChild(burbuja);
+            contenedor.appendChild(fila);
+            contenedor.scrollTop = contenedor.scrollHeight;
+            return burbuja;
+        }
+
+        function agregarPensando() {
+            const fila = document.createElement('div');
+            fila.className = 'd-flex mb-3';
+            const burbuja = document.createElement('div');
+            burbuja.className = 'bg-light border rounded-3 p-2 px-3 text-muted';
+            burbuja.id = 'burbujaPensando';
+            burbuja.textContent = 'Escribiendo...';
+            fila.appendChild(burbuja);
+            contenedor.appendChild(fila);
+            contenedor.scrollTop = contenedor.scrollHeight;
+        }
+
+        function quitarPensando() {
+            const b = document.getElementById('burbujaPensando');
+            if (b) b.closest('.d-flex').remove();
+        }
+
+        async function enviar(e) {
+            e.preventDefault();
+            const texto = txtMensaje.value.trim();
+            if (!texto) return;
+
+            agregarBurbuja(texto, true);
+            historial.push({ rol: 'user', contenido: texto });
+            txtMensaje.value = '';
+            btnEnviar.disabled = true;
+            agregarPensando();
+
+            try {
+                const respuesta = await fetch('/Chat/Enviar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ mensaje: texto, historial: historial })
+                });
+
+                const datos = await respuesta.json();
+                quitarPensando();
+
+                const textoRespuesta = datos.respuesta || datos.error || 'No se recibió respuesta.';
+                agregarBurbuja(textoRespuesta, false);
+                historial.push({ rol: 'assistant', contenido: textoRespuesta });
+            } catch (err) {
+                quitarPensando();
+                agregarBurbuja('Error de conexión con el servidor.', false);
+            } finally {
+                btnEnviar.disabled = false;
+                txtMensaje.focus();
+            }
+        }
+
+        document.getElementById('formChat').addEventListener('submit', enviar);
+        txtMensaje.focus();
+    })();
+</script>
+}
