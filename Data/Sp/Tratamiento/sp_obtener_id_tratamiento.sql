@@ -6,10 +6,10 @@ BEGIN
 		Id,
 		Nombre,
 		Descripcion,
+		CategoriaTratamientoId,
 		Precio,
 		DuracionMinutos,
-		Activo,
-		CategoriaTratamientoId
+		Activo
 	FROM Tratamientos
-	WHERE Id = @Id;
+	WHERE Id = @Id
 END

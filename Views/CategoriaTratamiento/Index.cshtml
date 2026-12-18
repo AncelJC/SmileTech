@@ -1,87 +1,487 @@
 ﻿@model IEnumerable<SmileTech.Models.CategoriaTratamiento>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Categorías de Tratamientos";
+
+    var estadisticas = ViewBag.Estadisticas as SmileTech.Models.EstadisticasCategoriaTratamiento ?? new SmileTech.Models.EstadisticasCategoriaTratamiento();
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Crear nueva Categoria</a>
-</p>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Descripcion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model != null && Model.Any())
-        {
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Nombre)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Descripcion)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Activo)
-                    </td>
-
-                    <td>
-                        <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
-                        <a class="btn btn-sm btn-warning" asp-action="Details" asp-route-id="@item.Id">Detalles</a>
-                        <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-                    </td>
-                </tr>
-            }
-        }
-        else
-        {
-            <tr>
-                <td colspan="5">No hay categorias registradas.</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-@if (ViewBag.TotalPaginas > 1)
-{
-    <nav>
-        <ul class="pagination justify-content-center">
-            <li class="page-item @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.PaginaActual - 1)">Anterior</a>
-            </li>
-            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
-            {
-                <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
-                    <!--li class="page-item @(i == ViewBag.PaginaActual ? "disabled" : "")"-->
-                    <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
-                </li>
-            }
-            <li class="page-item @(ViewBag.PaginaActual == ViewBag.TotalPaginas ? "disabled" : "")">
-                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.PaginaActual + 1)">Siguiente</a>
-            </li>
-        </ul>
-    </nav>
-}
-
-<!--Desplegable con datos de BBDD-->
-<!--select>
-    @foreach (var item in Model)
-    {
-        <option>@item.Nombre</option>
+<style>
+    /* Botones de acciones */
+    .acciones {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
     }
-</select-->
+
+    .btn-accion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid;
+    }
+
+    .btn-editar {
+        color: #0d6efd;
+        border-color: #0d6efd;
+        background-color: white;
+    }
+
+        .btn-editar:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+    .btn-detalles {
+        color: #0f766e;
+        border-color: #0f766e;
+        background-color: white;
+    }
+
+        .btn-detalles:hover {
+            background-color: #0f766e;
+            color: white;
+        }
+
+    .btn-eliminar {
+        color: #dc3545;
+        border-color: #dc3545;
+        background-color: white;
+    }
+
+        .btn-eliminar:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+    /* Tabla */
+    .table thead th {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #495057;
+        white-space: nowrap;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .table tbody td {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        font-size: 0.9rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8faff;
+    }
+
+    /* Descripción */
+    .descripcion-texto {
+        max-width: 350px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
+
+@{
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int registrosPorPagina = 5;
+
+    int contador = ((paginaActual - 1) * registrosPorPagina) + 1;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-tags me-2"></i>
+                Categorías de Tratamientos
+            </h2>
+
+            <p class="text-muted mb-0">
+                Administración de categorías de tratamientos odontológicos
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary shadow-sm px-3 py-2">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nueva categoría
+        </a>
+
+    </div>
+
+    
+    <!-- Dashboard de estadísticas -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total de categorías -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Total de categorías</p>
+                            <h3 class="fw-bold mb-0">@estadisticas.TotalCategorias</h3>
+                        </div>
+                        <div class="rounded-3 bg-primary-subtle p-3">
+                            <i class="bi bi-tags text-primary fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Categorías registradas</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorías activas -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Categorías activas</p>
+                            <h3 class="fw-bold text-success mb-0">@estadisticas.CategoriasActivas</h3>
+                        </div>
+                        <div class="rounded-3 bg-success-subtle p-3">
+                            <i class="bi bi-check-circle text-success fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Disponibles para utilizar</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorías inactivas -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Categorías inactivas</p>
+                            <h3 class="fw-bold text-danger mb-0">@estadisticas.CategoriasInactivas</h3>
+                        </div>
+                        <div class="rounded-3 bg-danger-subtle p-3">
+                            <i class="bi bi-x-circle text-danger fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Categorías deshabilitadas</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categorías sin tratamientos -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Sin tratamientos</p>
+                            <h3 class="fw-bold text-warning mb-0">@estadisticas.CategoriasSinTratamientos</h3>
+                        </div>
+                        <div class="rounded-3 bg-warning-subtle p-3">
+                            <i class="bi bi-folder-x text-warning fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Categorías sin tratamientos asociados</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total de tratamientos -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Total de tratamientos</p>
+                            <h3 class="fw-bold mb-0">@estadisticas.TotalTratamientos</h3>
+                        </div>
+                        <div class="rounded-3 bg-info-subtle p-3">
+                            <i class="bi bi-clipboard2-pulse text-info fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Tratamientos registrados</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tratamientos activos -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Tratamientos activos</p>
+                            <h3 class="fw-bold text-success mb-0">@estadisticas.TratamientosActivos</h3>
+                        </div>
+                        <div class="rounded-3 bg-success-subtle p-3">
+                            <i class="bi bi-activity text-success fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Tratamientos disponibles</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tratamientos inactivos -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">Tratamientos inactivos</p>
+                            <h3 class="fw-bold text-danger mb-0">@estadisticas.TratamientosInactivos</h3>
+                        </div>
+                        <div class="rounded-3 bg-danger-subtle p-3">
+                            <i class="bi bi-ban text-danger fs-3"></i>
+                        </div>
+                    </div>
+                    <small class="text-muted">Tratamientos deshabilitados</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tabla -->
+    <div class="card border-0 shadow-sm rounded-3">
+
+        <!-- Cabecera de tarjeta -->
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-ul me-2 text-primary"></i>
+                Lista de categorías registradas
+            </h5>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th class="ps-4" style="width: 70px;">N.º</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <!-- Contador -->
+                                    <td class="ps-4">
+                                        <span class="badge bg-light text-dark border px-3 py-2">
+                                            @contador
+                                        </span>
+                                    </td>
+
+                                    <!-- Nombre -->
+                                    <td class="ps-4">
+
+                                        <span class="fw-semibold text-dark">
+                                            <i class="bi bi-tag-fill text-primary me-2"></i>
+                                            @item.Nombre
+                                        </span>
+
+                                    </td>
+
+                                    <!-- Descripción -->
+                                    <td>
+
+                                        <span class="text-muted descripcion-texto"
+                                              title="@item.Descripcion">
+
+                                            @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción" : item.Descripcion)
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- Estado -->
+                                    <td>
+
+                                        @if (item.Activo)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border px-2 py-2">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border px-2 py-2">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Inactivo
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <!-- Acciones -->
+                                    <td>
+
+                                        <div class="acciones">
+
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-accion btn-editar" title="Editar categoría">
+
+                                                <i class="bi bi-pencil-square"></i>
+                                                Editar
+
+                                            </a>
+
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn-accion btn-detalles" title="Ver detalles">
+
+                                                <i class="bi bi-eye"></i>
+                                                Ver
+
+                                            </a>
+
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn-accion btn-eliminar" title="Eliminar categoría">
+
+                                                <i class="bi bi-trash"></i>
+                                                Eliminar
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+                                    @{
+                                        contador++;
+                                    }
+                                </tr>
+
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="5" class="text-center py-5">
+
+                                    <i class="bi bi-inbox text-muted fs-1 d-block mb-2"></i>
+
+                                    <h6 class="text-muted">
+                                        No hay categorías registradas
+                                    </h6>
+
+                                    <p class="text-muted small mb-3">
+                                        Puedes comenzar registrando una nueva categoría.
+                                    </p>
+
+                                    <a asp-action="Create" class="btn btn-primary btn-sm">
+
+                                        <i class="bi bi-plus-circle me-1"></i>
+                                        Crear categoría
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Pie de tabla -->
+        <div class="card-footer bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <small class="text-muted">
+                    Página @ViewBag.PaginaActual de @ViewBag.TotalPaginas
+                </small>
+
+                @if (ViewBag.TotalPaginas > 1)
+                {
+                    <nav aria-label="Paginación de categorías">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            <!-- Anterior -->
+                            <li class="page-item @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
+
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.PaginaActual - 1)">
+
+                                    <i class="bi bi-chevron-left"></i>
+                                    Anterior
+
+                                </a>
+
+                            </li>
+
+                            <!-- Números de página -->
+                            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
+
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@i">
+
+                                        @i
+
+                                    </a>
+
+                                </li>
+                            }
+
+                            <!-- Siguiente -->
+                            <li class="page-item @(ViewBag.PaginaActual == ViewBag.TotalPaginas ? "disabled" : "")">
+
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.PaginaActual + 1)">
+
+                                    Siguiente
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </nav>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

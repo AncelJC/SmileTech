@@ -13,10 +13,8 @@ namespace SmileTech.Models
         public string Descripcion { get; set; }
 
         public int CategoriaTratamientoId { get; set; }
-        // Navegación nullable: no llega del formulario y con Nullable=enable
-        // MVC le agrega un [Required] implícito que generaba el error
-        // "The Categoria field is required" al crear/editar un tratamiento.
-        public CategoriaTratamiento? Categoria { get; set; }
+ 
+        public CategoriaTratamiento? CategoriaTratamiento { get; set; }
 
         [Column(TypeName = "decimal(10,2)")]
         [Range(0, 999999)]
@@ -26,9 +24,6 @@ namespace SmileTech.Models
 
         public bool Activo { get; set; } = true;
 
-        // URL de imagen para el catálogo visual. NotMapped: no existe aún
-        // como columna en la BD; si queda vacía la vista muestra una imagen
-        // por defecto (o el icono de Bootstrap).
         [NotMapped]
         public string? ImagenUrl { get; set; }
     }

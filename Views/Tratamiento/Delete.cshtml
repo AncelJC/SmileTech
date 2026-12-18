@@ -4,65 +4,168 @@
     ViewData["Title"] = "Eliminar Tratamiento";
 }
 
-<h1>Eliminar</h1>
+<div class="container-fluid py-4">
 
-<h3>¿Estás seguro de que deseas eliminar este tratamiento?</h3>
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-danger mb-1">
+                <i class="bi bi-trash3 me-2"></i>Eliminar Tratamiento
+            </h2>
+            <p class="text-muted mb-0">
+                Administración de tratamientos odontológicos.
+            </p>
+        </div>
 
-<div>
-    <h4>Tratamiento</h4>
-    <hr />
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-left me-1"></i> Regresar
+        </a>
+    </div>
 
-    <dl class="row">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9">
 
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
+            <div class="card border-0 shadow-sm rounded-3">
 
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
+                <!-- Cabecera -->
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                        Confirmar eliminación
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Revisa la información antes de eliminar el tratamiento.
+                    </p>
+                </div>
 
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Precio)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Precio)
-        </dd>
+                <div class="card-body p-4">
 
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.DuracionMinutos)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.DuracionMinutos) minutos
-        </dd>
+                    <!-- Advertencia -->
+                    <div class="alert alert-danger rounded-3 d-flex align-items-start mb-4"
+                         role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                        <div>
+                            <strong>¿Estás seguro de que deseas eliminar este tratamiento?</strong>
+                            <p class="mb-0 small mt-1">
+                                Esta acción puede afectar los registros relacionados
+                                con este tratamiento y no se podrá deshacer.
+                            </p>
+                        </div>
+                    </div>
 
-        <dt class="col-sm-2">
-            Categoría
-        </dt>
-        <dd class="col-sm-10">
-            @(Model.Categoria?.Nombre ?? "Sin categoría")
-        </dd>
+                    <!-- Información del tratamiento -->
+                    <h6 class="fw-bold text-secondary mb-3">
+                        <i class="bi bi-clipboard2-pulse me-2"></i>
+                        Información del tratamiento
+                    </h6>
 
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Activo)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Activo)
-        </dd>
+                    <div class="row g-3">
 
-    </dl>
+                        <!-- Nombre -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-semibold">
+                                Nombre del tratamiento
+                            </label>
+                            <div class="form-control bg-light">
+                                @Model.Nombre
+                            </div>
+                        </div>
 
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
+                        <!-- Categoría -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-semibold">
+                                Categoría
+                            </label>
+                            <div class="form-control bg-light">
+                                @(Model.CategoriaTratamiento?.Nombre ?? "Sin categoría")
+                            </div>
+                        </div>
 
-        <input type="submit" value="Eliminar" class="btn btn-danger" />
+                        <!-- Descripción -->
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-semibold">
+                                Descripción
+                            </label>
+                            <div class="form-control bg-light"
+                                 style="min-height: 70px; height: auto;">
+                                @(string.IsNullOrWhiteSpace(Model.Descripcion)
+                                    ? "Sin descripción registrada"
+                                    : Model.Descripcion)
+                            </div>
+                        </div>
 
-        <a asp-action="Index" class="btn btn-secondary">Regresar a la lista</a>
-    </form>
+                        <!-- Precio -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-semibold">
+                                Precio
+                            </label>
+                            <div class="form-control bg-light">
+                                @Model.Precio.ToString("C2")
+                            </div>
+                        </div>
+
+                        <!-- Duración -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-semibold">
+                                Duración
+                            </label>
+                            <div class="form-control bg-light">
+                                @Model.DuracionMinutos minutos
+                            </div>
+                        </div>
+
+                        <!-- Estado -->
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-semibold">
+                                Estado
+                            </label>
+                            <div>
+                                @if (Model.Activo)
+                                {
+                                    <span class="badge bg-success rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Activo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger rounded-pill px-3 py-2">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Inactivo
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Formulario -->
+                    <form asp-action="Delete" method="post">
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary rounded-3 px-4">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-danger rounded-3 px-4">
+                                <i class="bi bi-trash3 me-1"></i>
+                                Eliminar tratamiento
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

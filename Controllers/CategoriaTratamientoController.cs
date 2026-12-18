@@ -23,9 +23,15 @@ namespace SmileTech.Controllers
         public async Task<IActionResult> Index(int page = 1)
         {
             int pageSize = 5;
+            // Obtener categorias paginadas
             var (categoriaTratamientos, totalRegistros) = await _categoriaTratamientoRepository.ObtenerCategoriaTratamientosPaginadosSP(page, pageSize);
+            // Obtener estadísticas
+            var estadisticas = await _categoriaTratamientoRepository.ObtenerEstadisticasCategoriaTratamientoSP();
+            // Información de paginación
             ViewBag.PaginaActual = page;
             ViewBag.TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize);
+            // Estadísticas del dashboard
+            ViewBag.Estadisticas = estadisticas;
             return View(categoriaTratamientos);
         }
 
