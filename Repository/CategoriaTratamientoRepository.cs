@@ -154,5 +154,38 @@ namespace SmileTech.Repository
 
             return lista;
         }
+
+
+        public async Task<EstadisticasCategoriaTratamiento> ObtenerEstadisticasCategoriaTratamientoSP()
+        {
+            var estadisticas = new EstadisticasCategoriaTratamiento();
+
+            var sql = "dbo.sp_obtener_estadisticas_categoriaTratamiento";
+
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(sql, conn))
+            {
+                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+                await conn.OpenAsync();
+
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        estadisticas.TotalCategorias = Convert.ToInt32(reader["TotalCategorias"]);
+                        estadisticas.CategoriasActivas = Convert.ToInt32(reader["CategoriasActivas"]);
+                        estadisticas.CategoriasInactivas = Convert.ToInt32(reader["CategoriasInactivas"]);
+                        estadisticas.TotalTratamientos = Convert.ToInt32(reader["TotalTratamientos"]);
+                        estadisticas.TratamientosActivos = Convert.ToInt32(reader["TratamientosActivos"]);
+                        estadisticas.TratamientosInactivos = Convert.ToInt32(reader["TratamientosInactivos"]);
+                        estadisticas.CategoriasSinTratamientos = Convert.ToInt32(reader["CategoriasSinTratamientos"]);
+                    }
+                }
+            }
+
+            return estadisticas;
+        }
+
     }
 }

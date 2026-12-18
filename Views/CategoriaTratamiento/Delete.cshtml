@@ -1,39 +1,247 @@
 ﻿@model SmileTech.Models.CategoriaTratamiento
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Eliminar Categoría";
 }
 
-<h1>Delete</h1>
+<style>
+    .detalle-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 7px;
+    }
 
-<h3>Estas seguro de querer eliminar esto?</h3>
-<div>
-    <h4>Producto</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Descripcion)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Descripcion)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Activo)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Activo)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Regresar a lista</a>
-    </form>
+    .detalle-valor {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #212529;
+        padding: 12px 14px;
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        min-height: 46px;
+    }
+
+    .detalle-icono {
+        color: #dc3545;
+        margin-right: 6px;
+    }
+
+    .btn-eliminar {
+        background-color: #dc3545;
+        color: white;
+        border: 1px solid #dc3545;
+        padding: 9px 20px;
+        border-radius: 7px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+        .btn-eliminar:hover {
+            background-color: #bb2d3b;
+            border-color: #b02a37;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+    .btn-regresar {
+        background-color: white;
+        color: #495057;
+        border: 1px solid #ced4da;
+        padding: 9px 20px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .btn-regresar:hover {
+            background-color: #f1f3f5;
+            color: #212529;
+        }
+
+    .alerta-eliminacion {
+        background-color: #fff5f5;
+        border: 1px solid #f5c2c7;
+        border-radius: 8px;
+        padding: 16px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold text-danger mb-1">
+                <i class="bi bi-trash me-2"></i>
+                Eliminar Categoría
+            </h2>
+
+            <p class="text-muted mb-0">
+                Confirma la eliminación de la categoría de tratamiento
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn-regresar">
+            <i class="bi bi-arrow-left me-1"></i>
+            Regresar al listado
+        </a>
+
+    </div>
+
+    <!-- Contenido -->
+    <div class="row justify-content-center">
+
+        <div class="col-12 col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm rounded-3">
+
+                <!-- Cabecera -->
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="mb-1 fw-semibold">
+                        <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                        Confirmar eliminación
+                    </h5>
+
+                    <small class="text-muted">
+                        Revisa la información antes de continuar.
+                    </small>
+
+                </div>
+
+                <!-- Cuerpo -->
+                <div class="card-body p-4">
+
+                    <!-- Advertencia -->
+                    <div class="alerta-eliminacion mb-4">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <i class="bi bi-exclamation-triangle-fill text-danger fs-2"></i>
+
+                            <div>
+                                <h6 class="fw-bold text-danger mb-1">
+                                    ¿Estás seguro de eliminar esta categoría?
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+                                    Esta acción puede afectar la información relacionada con los tratamientos asociados.
+                                    Verifica los datos antes de continuar.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Información de la categoría -->
+                    <h6 class="fw-semibold mb-3">
+                        <i class="bi bi-tags text-primary me-2"></i>
+                        Información de la categoría
+                    </h6>
+
+                    <!-- Nombre -->
+                    <div class="mb-3">
+
+                        <label class="detalle-label">
+                            <i class="bi bi-tag detalle-icono"></i>
+                            Nombre de la categoría
+                        </label>
+
+                        <div class="detalle-valor">
+                            @Model.Nombre
+                        </div>
+
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-3">
+
+                        <label class="detalle-label">
+                            <i class="bi bi-card-text detalle-icono"></i>
+                            Descripción
+                        </label>
+
+                        <div class="detalle-valor">
+                            @(string.IsNullOrWhiteSpace(Model.Descripcion)
+                                ? "Sin descripción registrada"
+                                : Model.Descripcion)
+                        </div>
+
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="mb-3">
+
+                        <label class="detalle-label">
+                            <i class="bi bi-toggle-on detalle-icono"></i>
+                            Estado de la categoría
+                        </label>
+
+                        <div class="detalle-valor">
+
+                            @if (Model.Activo)
+                            {
+                                <span class="badge bg-success-subtle text-success border px-3 py-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Activo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger-subtle text-danger border px-3 py-2">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Inactivo
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Formulario de eliminación -->
+                    <form asp-action="Delete" method="post">
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex justify-content-end flex-wrap gap-2">
+
+                            <a asp-action="Index" class="btn-regresar">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Cancelar
+                            </a>
+
+                            <button type="submit" class="btn-eliminar">
+                                <i class="bi bi-trash me-1"></i>
+                                Eliminar categoría
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Información adicional -->
+            <div class="mt-3">
+
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    La eliminación dependerá de las restricciones y relaciones existentes en la base de datos.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>

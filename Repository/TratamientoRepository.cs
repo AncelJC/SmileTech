@@ -12,7 +12,6 @@ namespace SmileTech.Repository
             _connectionString = configuracion.GetConnectionString("DefaultConnection");
         }
 
-        // Función para listar los productos paginados con procedimiento almacenado
         public async Task<(List<Tratamiento> tratamientos, int totalRegistros)> ObtenerTratamientosPaginadosSP(int page, int pageSize)
         {
             var lista = new List<Tratamiento>();
@@ -23,24 +22,36 @@ namespace SmileTech.Repository
                 cmd.CommandType = System.Data.CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@page", page);
                 cmd.Parameters.AddWithValue("@pageSize", pageSize);
+
                 await conn.OpenAsync();
+
                 using (var reader = await cmd.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
                     {
-                        lista.Add(new Tratamiento
+                        var tratamiento = new Tratamiento
                         {
                             Id = reader.GetInt32(0),
                             Nombre = reader.GetString(1),
-                            Descripcion = reader.GetString(2),
+                            Descripcion = reader.IsDBNull(2) ? null : reader.GetString(2),
                             CategoriaTratamientoId = reader.GetInt32(3),
-                            Precio = reader.GetDecimal(4),
-                            DuracionMinutos = reader.GetInt32(5),
-                            Activo = reader.GetBoolean(6),
-                            // La columna 7 del SP trae el nombre de la categoría
-                            Categoria = new CategoriaTratamiento { Nombre = reader.GetString(7) },
-                        });
+                            Precio = reader.GetDecimal(5),
+                            DuracionMinutos = reader.GetInt32(6),
+                            Activo = reader.GetBoolean(7)
+                        };
+
+                        if (!reader.IsDBNull(4))
+                        {
+                            tratamiento.CategoriaTratamiento = new CategoriaTratamiento
+                            {
+                                Id = tratamiento.CategoriaTratamientoId,
+                                Nombre = reader.GetString(4)
+                            };
+                        }
+
+                        lista.Add(tratamiento);
                     }
+
                     await reader.NextResultAsync();
                     int total = 0;
                     if (await reader.ReadAsync())
@@ -51,7 +62,6 @@ namespace SmileTech.Repository
                 }
             }
         }
-
         // Funciona para insertar una categoria con sp
         public async Task AgregarTratamientoSP(Tratamiento tratamiento)
         {
@@ -62,10 +72,10 @@ namespace SmileTech.Repository
                 cmd.CommandType = System.Data.CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Nombre", tratamiento.Nombre);
                 cmd.Parameters.AddWithValue("@Descripcion", tratamiento.Descripcion);
+                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
                 cmd.Parameters.AddWithValue("@Precio", tratamiento.Precio);
                 cmd.Parameters.AddWithValue("@DuracionMinutos", tratamiento.DuracionMinutos);
                 cmd.Parameters.AddWithValue("@Activo", tratamiento.Activo);
-                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
                 await conn.OpenAsync();
                 await cmd.ExecuteNonQueryAsync();
             }
@@ -75,7 +85,6 @@ namespace SmileTech.Repository
         public async Task<Tratamiento> ObtenerPorIdTratamientoSP(int id)
         {
             var sql = "dbo.sp_obtener_id_tratamiento";
-
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand(sql, conn))
             {
@@ -115,12 +124,12 @@ namespace SmileTech.Repository
                 cmd.Parameters.AddWithValue("@Id", tratamiento.Id);
                 cmd.Parameters.AddWithValue("@Nombre", tratamiento.Nombre);
                 cmd.Parameters.AddWithValue("@Descripcion", tratamiento.Descripcion);
+                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
                 cmd.Parameters.AddWithValue("@Precio", tratamiento.Precio);
                 cmd.Parameters.AddWithValue("@DuracionMinutos", tratamiento.DuracionMinutos);
                 cmd.Parameters.AddWithValue("@Activo", tratamiento.Activo);
-                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
                 await conn.OpenAsync();
-                await cmd.ExecuteReaderAsync();
+                await cmd.ExecuteNonQueryAsync();
             }
         }
 
@@ -137,5 +146,36 @@ namespace SmileTech.Repository
                 await cmd.ExecuteReaderAsync();
             }
         }
+
+        public async Task<EstadisticasTratamiento> ObtenerEstadisticasTratamientoSP()
+        {
+            var estadisticas = new EstadisticasTratamiento();
+            var sql = "dbo.sp_obtener_estadisticas_tratamiento";
+
+            using (var conn = new SqlConnection(_connectionString))
+            using (var cmd = new SqlCommand(sql, conn))
+            {
+                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                await conn.OpenAsync();
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        estadisticas.TotalTratamientos = Convert.ToInt32(reader["TotalTratamientos"]);
+                        estadisticas.TratamientosActivos = Convert.ToInt32(reader["TratamientosActivos"]);
+                        estadisticas.TratamientosInactivos = Convert.ToInt32(reader["TratamientosInactivos"]);
+                        estadisticas.PrecioPromedio = Convert.ToDecimal(reader["PrecioPromedio"]);
+                        estadisticas.DuracionPromedio = Convert.ToDecimal(reader["DuracionPromedio"]);
+                        estadisticas.TratamientoMasCostosoNombre = reader["TratamientoMasCostosoNombre"] == DBNull.Value ? null
+                            : reader["TratamientoMasCostosoNombre"].ToString();
+                        estadisticas.TratamientoMasCostosoPrecio = reader["TratamientoMasCostosoPrecio"] == DBNull.Value ? null
+                            : Convert.ToDecimal(reader["TratamientoMasCostosoPrecio"]);
+                    }
+                }
+            }
+
+            return estadisticas;
+        }
+
     }
 }

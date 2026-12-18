@@ -24,9 +24,15 @@ namespace SmileTech.Controllers
         public async Task<IActionResult> Index(int page = 1)
         {
             int pageSize = 5;
+            // Obtener tratamientos paginados
             var (tratamientos, totalRegistros) = await _tratamientoRepository.ObtenerTratamientosPaginadosSP(page, pageSize);
+            // Obtener estadísticas de tratamientos
+            var estadisticas = await _tratamientoRepository.ObtenerEstadisticasTratamientoSP();
+            // Datos de paginación
             ViewBag.PaginaActual = page;
             ViewBag.TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize);
+            // Enviar estadísticas a la vista
+            ViewBag.Estadisticas = estadisticas;
             return View(tratamientos);
         }
 
@@ -82,15 +88,17 @@ namespace SmileTech.Controllers
                 return NotFound();
             }
 
-            var tratamiento = await _context.Tratamientos.FindAsync(id);
+            var tratamiento = await _tratamientoRepository.ObtenerPorIdTratamientoSP(id.Value);
+
             if (tratamiento == null)
             {
                 return NotFound();
             }
 
-            // Muestra la lista de categorias
+            // Obtener las categorias registradas
             var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
 
+            // Mostrar las categorias y seleccionar la que pertenece al tratamiento
             ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre", tratamiento.CategoriaTratamientoId);
 
             return View(tratamiento);
@@ -99,7 +107,7 @@ namespace SmileTech.Controllers
         // POST: Categoria/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion,Precio,DuracionMinutos,Activo,CategoriaTratamientoId")] Tratamiento tratamiento)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion,CategoriaTratamientoId,Precio,DuracionMinutos,Activo")] Tratamiento tratamiento)
         {
             if (id != tratamiento.Id)
             {
@@ -108,25 +116,11 @@ namespace SmileTech.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(tratamiento);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ProductoExists(tratamiento.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                await _tratamientoRepository.EditarTratamientoSP(tratamiento);
                 return RedirectToAction(nameof(Index));
             }
 
+            // Si existen errores, volver a cargar las categorias
             var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
 
             ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre", tratamiento.CategoriaTratamientoId);

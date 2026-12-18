@@ -2,122 +2,436 @@
 
 @{
     ViewData["Title"] = "Tratamientos";
-    // Imágenes odontológicas de Unsplash para el catálogo visual.
-    // Se asignan por Id para que cada tarjeta muestre una foto distinta.
-    var imagenes = new[]
-    {
-        "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=500",
-        "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=500",
-        "https://images.unsplash.com/photo-1609840114035-3c981bba2c79?w=500",
-        "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=500",
-        "https://images.unsplash.com/photo-1588771934400-78be4d3e1b5c?w=500"
-    };
+
+    var estadisticas = ViewBag.Estadisticas as SmileTech.Models.EstadisticasTratamiento ?? new SmileTech.Models.EstadisticasTratamiento();
 }
 
-<div class="st-page-header">
-    <div>
-        <h1><i class="bi bi-capsule me-2 text-primary"></i>Catálogo de Tratamientos</h1>
-        <p class="st-subtitle">Procedimientos odontológicos disponibles en la clínica</p>
-    </div>
-    <a asp-action="Create" class="btn btn-primary px-3">
-        <i class="bi bi-plus-lg me-1"></i> Nuevo tratamiento
-    </a>
-</div>
+<style>
+    /* Categorías */
+    .categoria-badge {
+        display: inline-block;
+        background-color: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #93c5fd;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
 
-@if (Model != null && Model.Any())
-{
-    <div class="row g-4">
-        @foreach (var item in Model)
-        {
-            var urlImagen = string.IsNullOrWhiteSpace(item.ImagenUrl)
-                ? imagenes[item.Id % imagenes.Length]
-                : item.ImagenUrl;
-            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                <div class="st-catalog-card">
-                    <div class="st-catalog-img">
-                        <img src="@urlImagen"
-                             alt="Imagen de @item.Nombre"
-                             onerror="this.style.display='none'; this.parentElement.querySelector('.bi').style.display='block';" />
-                        <i class="bi bi-heart-pulse" style="display:none;"></i>
-                    </div>
-                    <div class="st-catalog-body">
-                        <div class="st-catalog-title">@item.Nombre</div>
-                        <div class="st-catalog-meta">
-                            <span class="st-catalog-badge">
-                                @(item.Categoria?.Nombre ?? "Sin categoría")
-                            </span>
-                            @if (!item.Activo)
-                            {
-                                <span class="st-catalog-badge inactivo">Inactivo</span>
-                            }
-                        </div>
-                        <div class="st-catalog-desc">
-                            @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción." : item.Descripcion)
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="st-catalog-price">S/ @item.Precio.ToString("N2")</span>
-                            <span class="text-muted small">
-                                <i class="bi bi-clock me-1"></i>@item.DuracionMinutos min
-                            </span>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a class="btn btn-sm btn-primary flex-fill" asp-action="Edit" asp-route-id="@item.Id">
-                                <i class="bi bi-pencil me-1"></i>Editar
-                            </a>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.Id">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </div>
-                    </div>
+    /* Botones de acciones */
+    .acciones {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-accion {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid;
+    }
+
+    .btn-editar {
+        color: #0d6efd;
+        border-color: #0d6efd;
+        background-color: white;
+    }
+
+        .btn-editar:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+    .btn-detalles {
+        color: #0f766e;
+        border-color: #0f766e;
+        background-color: white;
+    }
+
+        .btn-detalles:hover {
+            background-color: #0f766e;
+            color: white;
+        }
+
+    .btn-eliminar {
+        color: #dc3545;
+        border-color: #dc3545;
+        background-color: white;
+    }
+
+        .btn-eliminar:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+    /* Tabla */
+    .table thead th {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #495057;
+        white-space: nowrap;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .table tbody td {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        font-size: 0.9rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8faff;
+    }
+
+    .descripcion-texto {
+        max-width: 230px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
+
+@{
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int registrosPorPagina = 5;
+
+    int contador = ((paginaActual - 1) * registrosPorPagina) + 1;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-clipboard2-pulse me-2"></i>Tratamientos
+            </h2>
+            <p class="text-muted mb-0">
+                Administración de tratamientos odontológicos
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary shadow-sm px-3 py-2">
+            <i class="bi bi-plus-circle me-1"></i>
+            Nuevo tratamiento
+        </a>
+    </div>
+
+    
+    <div class="row g-3 mb-4">
+
+        <!-- Total de tratamientos -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total tratamientos</div>
+                    <h3 class="fw-bold mb-0">
+                        @estadisticas.TotalTratamientos
+                    </h3>
+                    <i class="bi bi-clipboard2-pulse text-primary fs-4"></i>
                 </div>
             </div>
-        }
+        </div>
+
+        <!-- Tratamientos activos -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Activos</div>
+                    <h3 class="fw-bold text-success mb-0">
+                        @estadisticas.TratamientosActivos
+                    </h3>
+                    <i class="bi bi-check-circle text-success fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tratamientos inactivos -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Inactivos</div>
+                    <h3 class="fw-bold text-danger mb-0">
+                        @estadisticas.TratamientosInactivos
+                    </h3>
+                    <i class="bi bi-x-circle text-danger fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Precio promedio -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Precio promedio</div>
+                    <h3 class="fw-bold text-primary mb-0">
+                        S/ @estadisticas.PrecioPromedio.ToString("N2")
+                    </h3>
+                    <i class="bi bi-currency-dollar text-primary fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Duración promedio -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Duración promedio</div>
+                    <h3 class="fw-bold mb-0">
+                        @estadisticas.DuracionPromedio.ToString("N1")
+                    </h3>
+                    <small class="text-muted">Minutos</small>
+                    <i class="bi bi-clock text-warning fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tratamiento más costoso -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Más costoso</div>
+
+                    <h6 class="fw-bold mb-1">
+                        @(estadisticas.TratamientoMasCostosoNombre ?? "Sin registros")
+                    </h6>
+
+                    <h5 class="text-success fw-bold mb-0">
+                        @(estadisticas.TratamientoMasCostosoPrecio.HasValue
+                            ? "S/ " + estadisticas.TratamientoMasCostosoPrecio.Value.ToString("N2")
+                            : "S/ 0.00")
+                    </h5>
+
+                    <i class="bi bi-trophy text-warning fs-4"></i>
+                </div>
+            </div>
+        </div>
+
     </div>
-}
-else
-{
-    <div class="st-builder-card">
-        <div class="st-builder-icon"><i class="bi bi-capsule"></i></div>
-        <h2>No hay tratamientos registrados</h2>
-        <p>Usa el botón <strong>Nuevo tratamiento</strong> para agregar el primero al catálogo.</p>
+
+
+    <!-- Tabla -->
+    <div class="card border-0 shadow-sm rounded-3">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-ul me-2 text-primary"></i>
+                Lista de tratamientos registrados
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 70px;">N.º</th>
+                            <th>Tratamiento</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Duración</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <!-- Contador -->
+                                    <td class="ps-4">
+                                        <span class="badge bg-light text-dark border px-3 py-2">
+                                            @contador
+                                        </span>
+                                    </td>
+
+                                    <td class="ps-4">
+                                        <span class="fw-semibold text-dark">
+                                            @item.Nombre
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="text-muted descripcion-texto"
+                                              title="@item.Descripcion">
+                                            @(string.IsNullOrWhiteSpace(item.Descripcion)
+                                                ? "Sin descripción"
+                                                : item.Descripcion)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="fw-bold text-success">
+                                            S/ @item.Precio.ToString("N2")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-2 py-2">
+                                            <i class="bi bi-clock me-1"></i>
+                                            @item.DuracionMinutos min
+                                        </span>
+                                    </td>
+
+                                    <!-- Categoría -->
+                                    <td>
+                                        @if (item.CategoriaTratamiento != null)
+                                        {
+                                            <span class="categoria-badge">
+                                                <i class="bi bi-tag-fill me-1"></i>
+                                                @item.CategoriaTratamiento.Nombre
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fst-italic">
+                                                Sin categoría
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- Estado -->
+                                    <td>
+                                        @if (item.Activo)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border px-2 py-2">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Activo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border px-2 py-2">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Inactivo
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- Acciones -->
+                                    <td>
+                                        <div class="acciones">
+
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-accion btn-editar" title="Editar tratamiento">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Editar
+                                            </a>
+
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn-accion btn-detalles" title="Ver detalles">
+                                                <i class="bi bi-eye"></i>
+                                                Ver
+                                            </a>
+
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn-accion btn-eliminar" title="Eliminar tratamiento">
+                                                <i class="bi bi-trash"></i>
+                                                Eliminar
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                    @{
+                                        contador++;
+                                    }
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+
+                                    <i class="bi bi-inbox text-muted fs-1 d-block mb-2"></i>
+
+                                    <h6 class="text-muted">
+                                        No hay tratamientos registrados
+                                    </h6>
+
+                                    <p class="text-muted small mb-3">
+                                        Puedes comenzar registrando un nuevo tratamiento.
+                                    </p>
+
+                                    <a asp-action="Create" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-plus-circle me-1"></i>
+                                        Crear tratamiento
+                                    </a>
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Pie de tabla -->
+        <div class="card-footer bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <small class="text-muted">
+                    Página @ViewBag.PaginaActual de @ViewBag.TotalPaginas
+                </small>
+
+                @if (ViewBag.TotalPaginas > 1)
+                {
+                    <nav aria-label="Paginación de tratamientos">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            <li class="page-item @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.PaginaActual - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                    Anterior
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@i">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.PaginaActual == ViewBag.TotalPaginas ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@(ViewBag.PaginaActual + 1)">
+                                    Siguiente
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </nav>
+                }
+
+            </div>
+        </div>
+
     </div>
-}
-
-@if (ViewBag.TotalPaginas > 1)
-{
-    <nav class="mt-4">
-        <ul class="pagination justify-content-center">
-
-            <li class="page-item @(ViewBag.PaginaActual == 1 ? "disabled" : "")">
-                <a class="page-link"
-                   asp-action="Index"
-                   asp-route-page="@(ViewBag.PaginaActual - 1)">
-                    Anterior
-                </a>
-            </li>
-
-            @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
-            {
-                <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
-                    <a class="page-link"
-                       asp-action="Index"
-                       asp-route-page="@i">
-                        @i
-                    </a>
-                </li>
-            }
-
-            <li class="page-item @(ViewBag.PaginaActual == ViewBag.TotalPaginas ? "disabled" : "")">
-                <a class="page-link"
-                   asp-action="Index"
-                   asp-route-page="@(ViewBag.PaginaActual + 1)">
-                    Siguiente
-                </a>
-            </li>
-
-        </ul>
-    </nav>
-}
+</div>
