@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,162 +10,234 @@ namespace SmileTech.Controllers
 {
     public class TratamientoController : Controller
     {
+        private readonly TratamientoRepository _repo;
         private readonly AppDbContext _context;
-        private readonly TratamientoRepository _tratamientoRepository;
-        private readonly CategoriaTratamientoRepository _categoriaTratamientoRepository;
 
-        public TratamientoController(AppDbContext context, TratamientoRepository tratamientoRepository, CategoriaTratamientoRepository categoriaTratamientoRepository)
+        public TratamientoController(
+            TratamientoRepository repo,
+            AppDbContext context)
         {
+            _repo = repo;
             _context = context;
-            _tratamientoRepository = tratamientoRepository;
-            _categoriaTratamientoRepository = categoriaTratamientoRepository;
         }
 
-        // ======================================== [ Lista ] ========================================
-        public async Task<IActionResult> Index(int page = 1)
+        // ============================================
+        // INDEX: LISTAR Y PAGINAR
+        // ============================================
+        public IActionResult Index(string? buscar, int page = 1)
         {
             int pageSize = 5;
-            // Obtener tratamientos paginados
-            var (tratamientos, totalRegistros) = await _tratamientoRepository.ObtenerTratamientosPaginadosSP(page, pageSize);
-            // Obtener estadísticas de tratamientos
-            var estadisticas = await _tratamientoRepository.ObtenerEstadisticasTratamientoSP();
-            // Datos de paginación
-            ViewBag.PaginaActual = page;
-            ViewBag.TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize);
-            // Enviar estadísticas a la vista
-            ViewBag.Estadisticas = estadisticas;
-            return View(tratamientos);
+
+            var lista = _repo.ListarPaginados(
+                page,
+                pageSize,
+                buscar,
+                out int totalRegistros
+            );
+
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.Total = totalRegistros;
+            ViewBag.TotalPages =
+                (int)Math.Ceiling(totalRegistros / (double)pageSize);
+
+            ViewBag.Buscar = buscar;
+
+            return View(lista);
         }
 
-        // ======================================== [ Detalle ] ========================================
-
-        // GET: Categoria/Details/5
-        public async Task<IActionResult> Details(int id)
+        // ============================================
+        // DETAILS: DETALLE DEL TRATAMIENTO
+        // ============================================
+        public IActionResult Details(int id)
         {
-            var tratamiento = await _tratamientoRepository.ObtenerPorIdTratamientoSP(id);
+            var tratamiento = _repo.ObtenerPorId(id);
 
             if (tratamiento == null)
             {
-                return NotFound();
-            }
+                TempData["MensajeError"] =
+                    "No se encontró el tratamiento.";
 
-            return View(tratamiento);
-        }
-
-        // ======================================== [ Registrar ] ========================================
-        public async Task<IActionResult> Create()
-        {
-            var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
-
-            ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre");
-            return View();
-        }
-
-        // POST: Categoria/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Tratamiento tratamiento)
-        {
-
-            if (ModelState.IsValid)
-            {
-                await _tratamientoRepository.AgregarTratamientoSP(tratamiento);
                 return RedirectToAction(nameof(Index));
             }
 
-            var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
-
-            ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre");
-
             return View(tratamiento);
         }
 
-        // ======================================== [ Actualizar ] ========================================
-        // GET: Categoria/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        // ============================================
+        // CREATE: MOSTRAR FORMULARIO
+        // ============================================
+        public IActionResult Create()
         {
-            if (id == null || _context.Tratamientos == null)
+            CargarCategorias();
+
+            return View();
+        }
+
+        // ============================================
+        // CREATE: REGISTRAR
+        // ============================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(Tratamiento tratamiento)
+        {
+            if (!ModelState.IsValid)
             {
-                return NotFound();
+                CargarCategorias(tratamiento.CategoriaTratamientoId);
+                return View(tratamiento);
             }
 
-            var tratamiento = await _tratamientoRepository.ObtenerPorIdTratamientoSP(id.Value);
+            try
+            {
+                tratamiento.Activo = true;
+
+                int id = _repo.Registrar(tratamiento);
+
+                TempData["MensajeExito"] =
+                    "Tratamiento registrado correctamente.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("",
+                    "No se pudo registrar el tratamiento: " + ex.Message);
+
+                CargarCategorias(tratamiento.CategoriaTratamientoId);
+
+                return View(tratamiento);
+            }
+        }
+
+        // ============================================
+        // EDIT: MOSTRAR FORMULARIO
+        // ============================================
+        public IActionResult Edit(int id)
+        {
+            var tratamiento = _repo.ObtenerPorId(id);
 
             if (tratamiento == null)
             {
-                return NotFound();
+                TempData["MensajeError"] =
+                    "No se encontró el tratamiento.";
+
+                return RedirectToAction(nameof(Index));
             }
 
-            // Obtener las categorias registradas
-            var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
-
-            // Mostrar las categorias y seleccionar la que pertenece al tratamiento
-            ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre", tratamiento.CategoriaTratamientoId);
+            CargarCategorias(tratamiento.CategoriaTratamientoId);
 
             return View(tratamiento);
         }
 
-        // POST: Categoria/Edit/5
+        // ============================================
+        // EDIT: ACTUALIZAR
+        // ============================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion,CategoriaTratamientoId,Precio,DuracionMinutos,Activo")] Tratamiento tratamiento)
+        public IActionResult Edit(int id, Tratamiento tratamiento)
         {
             if (id != tratamiento.Id)
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                await _tratamientoRepository.EditarTratamientoSP(tratamiento);
-                return RedirectToAction(nameof(Index));
+                CargarCategorias(tratamiento.CategoriaTratamientoId);
+                return View(tratamiento);
             }
 
-            // Si existen errores, volver a cargar las categorias
-            var categorias = await _categoriaTratamientoRepository.ListarCategoriaTratamientoSP();
+            try
+            {
+                bool actualizado = _repo.Actualizar(tratamiento);
 
-            ViewBag.CategoriaTratamientoId = new SelectList(categorias, "Id", "Nombre", tratamiento.CategoriaTratamientoId);
+                if (!actualizado)
+                {
+                    TempData["MensajeError"] =
+                        "No se pudo actualizar. Verifica que el tratamiento exista.";
 
-            return View(tratamiento);
+                    CargarCategorias(tratamiento.CategoriaTratamientoId);
+                    return View(tratamiento);
+                }
+
+                TempData["MensajeExito"] =
+                    "Tratamiento actualizado correctamente.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("",
+                    "No se pudo actualizar el tratamiento: " + ex.Message);
+
+                CargarCategorias(tratamiento.CategoriaTratamientoId);
+
+                return View(tratamiento);
+            }
         }
 
-        // ======================================== [ Eliminar ] ========================================
-        // GET: Categoria/Delete/5
-        public async Task<IActionResult> Delete(int id)
+        // ============================================
+        // DELETE: MOSTRAR CONFIRMACIÓN
+        // ============================================
+        public IActionResult Delete(int id)
         {
-
-            var tratamiento = await _tratamientoRepository.ObtenerPorIdTratamientoSP(id);
+            var tratamiento = _repo.ObtenerPorId(id);
 
             if (tratamiento == null)
             {
-                return NotFound();
+                TempData["MensajeError"] =
+                    "No se encontró el tratamiento.";
+
+                return RedirectToAction(nameof(Index));
             }
 
             return View(tratamiento);
         }
 
-        // POST: Categoria/Delete/5
+        // ============================================
+        // DELETE: DESACTIVAR
+        // ============================================
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public IActionResult DeleteConfirmed(int id)
         {
-            if (_context.Tratamientos == null)
+            try
             {
-                return Problem("Entity set 'AppDbContext.Producto'  is null.");
-            }
-            var tratamiento = await _context.Tratamientos.FindAsync(id);
-            if (tratamiento != null)
-            {
-                _context.Tratamientos.Remove(tratamiento);
-            }
+                bool desactivado = _repo.Desactivar(id);
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                TempData[desactivado ? "MensajeExito" : "MensajeError"] =
+                    desactivado
+                        ? "Tratamiento desactivado correctamente."
+                        : "No se pudo desactivar el tratamiento.";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                TempData["MensajeError"] =
+                    "Ocurrió un error: " + ex.Message;
+
+                return RedirectToAction(nameof(Index));
+            }
         }
 
-        private bool ProductoExists(int id)
+        // ============================================
+        // CARGAR CATEGORÍAS ACTIVAS EN EL COMBO
+        // ============================================
+        private void CargarCategorias(int? categoriaSeleccionada = null)
         {
-            return (_context.Tratamientos?.Any(e => e.Id == id)).GetValueOrDefault();
+            var categorias = _context.CategoriaTratamientos
+                .AsNoTracking()
+                .Where(c => c.Activo)
+                .OrderBy(c => c.Nombre)
+                .ToList();
+
+            ViewBag.CategoriaTratamientoId = new SelectList(
+                categorias,
+                "Id",
+                "Nombre",
+                categoriaSeleccionada
+            );
         }
     }
 }

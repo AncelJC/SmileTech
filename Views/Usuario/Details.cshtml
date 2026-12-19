@@ -1,49 +1,77 @@
 @model SmileTech.Models.Usuario
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle del Usuario";
+    var roles = ViewBag.Roles as List<SmileTech.Models.Rol> ?? new();
 }
 
-<div class="container py-4">
-    <h2 class="fw-bold text-primary">Detalle del odontólogo</h2>
-    <p class="text-muted mb-4">Información del profesional registrado.</p>
+<h2 class="mb-3">Detalle del Usuario</h2>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <dl class="row">
-        <dt class="col-sm-2">Usuario</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.NombreUsuario)</dd>
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">@Model.NombreUsuario</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Id</dt>
+            <dd class="col-sm-9">@Model.Id</dd>
 
-        <dt class="col-sm-2">Nombres</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Nombres)</dd>
+            <dt class="col-sm-3">Nombre completo</dt>
+            <dd class="col-sm-9">@Model.Nombres @Model.Apellidos</dd>
 
-        <dt class="col-sm-2">Apellidos</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Apellidos)</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
 
-        <dt class="col-sm-2">Email</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Email)</dd>
+            <dt class="col-sm-3">Teléfono</dt>
+            <dd class="col-sm-9">@Model.Telefono</dd>
 
-        <dt class="col-sm-2">Teléfono</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Telefono)</dd>
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @if (Model.Activo)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactivo</span>
+                }
+            </dd>
 
-        <dt class="col-sm-2">Activo</dt>
-        <dd class="col-sm-10">@(Model.Activo ? "Sí" : "No")</dd>
+            <dt class="col-sm-3">Fecha de creación</dt>
+            <dd class="col-sm-9">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
 
-        <dt class="col-sm-2">Fecha Creación</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.FechaCreacion)</dd>
+            <dt class="col-sm-3">Último acceso</dt>
+            <dd class="col-sm-9">
+                @(Model.UltimoAcceso.HasValue
+                    ? Model.UltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                    : "—")
+            </dd>
 
-        <dt class="col-sm-2">Último Acceso</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.UltimoAcceso)</dd>
-
-        <dt class="col-sm-2">Rol</dt>
-        <dd class="col-sm-10">
-            @(Model.UsuarioRoles?.FirstOrDefault()?.Rol?.Nombre ?? "Sin rol")
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">Editar</a> |
-    <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
-</div>
-</div>
+            <dt class="col-sm-3">Roles</dt>
+            <dd class="col-sm-9">
+                @if (!roles.Any())
+                {
+                    <span class="text-muted">Sin roles asignados</span>
+                }
+                else
+                {
+                    foreach (var r in roles)
+                    {
+                        <span class="badge bg-info text-dark me-1">@r.Nombre</span>
+                    }
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a asp-action="CambiarPassword" asp-route-id="@Model.Id" class="btn btn-secondary">
+            <i class="bi bi-key"></i> Cambiar contraseña
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
 </div>

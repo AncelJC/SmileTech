@@ -1,0 +1,56 @@
+﻿@model SmileTech.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Eliminar Movimiento";
+}
+
+<h2 class="mb-3 text-danger">Eliminar Movimiento</h2>
+
+<div class="alert alert-warning">
+    ¿Estás seguro de que deseas eliminar este movimiento?
+    <strong>El stock del material se revertirá automáticamente.</strong>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Movimiento #@Model.Id</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Material</dt>
+            <dd class="col-sm-9">@Model.Material?.Nombre</dd>
+
+            <dt class="col-sm-3">Tipo</dt>
+            <dd class="col-sm-9">
+                @if (Model.Tipo == "ENTRADA")
+                {
+                    <span class="badge bg-success">Entrada</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Salida</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Cantidad</dt>
+            <dd class="col-sm-9">@Model.Cantidad</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+
+            <dt class="col-sm-3">Motivo</dt>
+            <dd class="col-sm-9">@Model.Motivo</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <form asp-action="Delete" method="post" class="d-inline">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Confirmar eliminación
+            </button>
+        </form>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>

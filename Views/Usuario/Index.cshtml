@@ -1,106 +1,171 @@
 @model IEnumerable<SmileTech.Models.Usuario>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Usuarios";
+
+    int pagina = (int)ViewBag.Page;
+    int pageSize = (int)ViewBag.PageSize;
+    int total = (int)ViewBag.Total;
+    int totalPages = (int)ViewBag.TotalPages;
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold text-primary">
-                <i class="bi bi-person-badge"></i> Usuarios
-            </h2>
-            <p class="text-muted mb-0">
-                Gestion de Usuarios
-            </p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Nuevo Usuario
-        </a>
+<h2 class="mb-3">Usuarios</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
+}
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.NombreUsuario)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombres)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Apellidos)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Activo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaCreacion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UltimoAcceso)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UsuarioRoles)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.NombreUsuario)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Nombres)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Apellidos)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefono)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Activo)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.FechaCreacion)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.UltimoAcceso)
-            </td>
-            <td>
-                @(item.UsuarioRoles?.FirstOrDefault()?.Rol?.Nombre ?? "Sin rol")
-            </td>
-                    <td>
-                        <div class="d-flex gap-1">
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Editar">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white" title="Detalles">
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Nuevo Usuario
+    </a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Usuario</th>
+                <th>Nombre completo</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Último acceso</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted">
+                        No hay usuarios registrados.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+
+                        <td>
+                            <strong>@item.NombreUsuario</strong>
+                        </td>
+
+                        <td>@item.Nombres @item.Apellidos</td>
+
+                        <td>@item.Email</td>
+
+                        <td>@item.Telefono</td>
+
+                        <td>
+                            @if (item.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+
+                        <td>
+                            @(item.UltimoAcceso.HasValue
+                                ? item.UltimoAcceso.Value.ToString("dd/MM/yyyy HH:mm")
+                                : "—")
+                        </td>
+
+                        <td class="text-center">
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-info"
+                               title="Detalles">
                                 <i class="bi bi-eye"></i>
                             </a>
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Eliminar">
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-warning"
+                               title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <a asp-action="CambiarPassword"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-secondary"
+                               title="Cambiar contraseña">
+                                <i class="bi bi-key"></i>
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-danger"
+                               title="Eliminar">
                                 <i class="bi bi-trash"></i>
                             </a>
-                        </div>
-                    </td>
-
-
-        </tr>
-    }  
-    </tbody>
-</table>
-
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
 </div>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            <li class="page-item @(pagina <= 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(pagina - 1)"
+                   asp-route-pageSize="@pageSize">
+                    Anterior
+                </a>
+            </li>
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == pagina ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-pageSize="@pageSize">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(pagina >= totalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(pagina + 1)"
+                   asp-route-pageSize="@pageSize">
+                    Siguiente
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+}
+
+<p class="text-muted small">
+    Mostrando página @pagina de @totalPages — Total: @total usuarios
+</p>

@@ -1,0 +1,57 @@
+﻿@model SmileTech.Models.Material
+
+@{
+    ViewData["Title"] = "Detalle del Material";
+}
+
+<h2 class="mb-3">Detalle del Material</h2>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">@Model.Nombre</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Id</dt>
+            <dd class="col-sm-9">@Model.Id</dd>
+
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+            <dt class="col-sm-3">Descripción</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Descripcion) ? "—" : Model.Descripcion)</dd>
+
+            <dt class="col-sm-3">Unidad de medida</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.UnidadMedida) ? "—" : Model.UnidadMedida)</dd>
+
+            <dt class="col-sm-3">Stock actual</dt>
+            <dd class="col-sm-9">@Model.StockActual</dd>
+
+            <dt class="col-sm-3">Stock mínimo</dt>
+            <dd class="col-sm-9">@Model.StockMinimo</dd>
+
+            <dt class="col-sm-3">Precio compra</dt>
+            <dd class="col-sm-9">@Model.PrecioCompra.ToString("C")</dd>
+
+            <dt class="col-sm-3">Activo</dt>
+            <dd class="col-sm-9">
+                @if (Model.Activo)
+                {
+                    <span class="badge bg-success">Sí</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">No</span>
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al listado
+        </a>
+    </div>
+</div>

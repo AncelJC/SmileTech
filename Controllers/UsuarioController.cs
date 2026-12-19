@@ -1,151 +1,213 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SmileTech.Helpers;
 using SmileTech.Models;
+using SmileTech.Repositories;
 using SmileTech.Repository;
 
-public class UsuarioController : Controller
+namespace SmileTech.Controllers
 {
-    private readonly UsuarioRepository _usuarioRepo;
-
-    public UsuarioController(UsuarioRepository usuarioRepo)
+    public class UsuarioController : Controller
     {
-        _usuarioRepo = usuarioRepo;
-    }
+        private readonly UsuarioRepository _repo;
+        private readonly RolRepository _rolRepo;
 
-    public async Task<IActionResult> Index()
-    {
-        if (HttpContext.Session.GetString("Rol") != "Admin")
-            return RedirectToAction("Index", "Login");
-
-        var lista = await _usuarioRepo.ObtenerUsuariosSP();
-        return View(lista);
-    }
-
-    // ==========================================
-    // DETALLES DEL USUARIO (Details)
-    // ==========================================
-    [HttpGet]
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (HttpContext.Session.GetString("Rol") != "Admin")
-            return RedirectToAction("Index", "Login");
-
-        if (id == null) return NotFound();
-
-        var lista = await _usuarioRepo.ObtenerUsuariosSP();
-        var usuario = lista.FirstOrDefault(u => u.Id == id);
-
-        if (usuario == null) return NotFound();
-
-        return View(usuario);
-    }
-
-    // ==========================================
-    // CREAR USUARIO (Create)
-    // ==========================================
-    [HttpGet]
-    public async Task<IActionResult> Create()
-    {
-        if (HttpContext.Session.GetString("Rol") != "Admin")
-            return RedirectToAction("Index", "Login");
-
-        var roles = await _usuarioRepo.ObtenerRolesActivosAsync();
-        ViewBag.Roles = new SelectList(roles, "Id", "Nombre");
-        return View();
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Usuario usuario, int rolId)
-    {
-        ModelState.Remove("UsuarioRoles");
-        ModelState.Remove("Telefono");
-
-        var existentes = await _usuarioRepo.ObtenerUsuariosSP();
-        if (existentes.Any(u => u.NombreUsuario == usuario.NombreUsuario))
+        public UsuarioController(UsuarioRepository repo, RolRepository rolRepo)
         {
-            ModelState.AddModelError("NombreUsuario", "Este usuario ya existe.");
+            _repo = repo;
+            _rolRepo = rolRepo;
         }
 
-        if (ModelState.IsValid)
+        // ---------- INDEX ----------
+        public IActionResult Index(int page = 1, int pageSize = 5)
         {
-            await _usuarioRepo.CrearUsuarioSP(usuario, rolId);
-            TempData["MensajeExito"] = "Usuario registrado correctamente.";
+            var (items, total) = _repo.ListarPaginados(page, pageSize);
+
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.Total = total;
+            ViewBag.TotalPages = (int)Math.Ceiling((double)total / pageSize);
+
+            return View(items);
+        }
+
+        // ---------- DETAILS ----------
+        public IActionResult Details(int id)
+        {
+            var usuario = _repo.ObtenerPorId(id);
+            if (usuario == null) return NotFound();
+
+            ViewBag.Roles = _repo.ObtenerRolesDeUsuario(id);
+            return View(usuario);
+        }
+
+        // ---------- CREATE ----------
+        [HttpGet]
+        public IActionResult Create()
+        {
+            CargarRoles();
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(Usuario usuario, string passwordPlano, int[] rolesSeleccionados)
+        {
+            ModelState.Remove(nameof(Usuario.PasswordHash));
+
+            if (string.IsNullOrWhiteSpace(passwordPlano) || passwordPlano.Length < 6)
+                ModelState.AddModelError("passwordPlano", "La contraseña debe tener al menos 6 caracteres.");
+
+            if (rolesSeleccionados == null || rolesSeleccionados.Length == 0)
+                ModelState.AddModelError("rolesSeleccionados", "Debe seleccionar al menos un rol.");
+
+            if (!ModelState.IsValid)
+            {
+                CargarRoles(rolesSeleccionados);
+                return View(usuario);
+            }
+
+            try
+            {
+                usuario.PasswordHash = PasswordHelper.Hash(passwordPlano);
+                var nuevoId = _repo.Agregar(usuario);
+                _repo.AsignarRoles(nuevoId, rolesSeleccionados!);
+
+                TempData["Success"] = "Usuario creado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "Error al crear el usuario: " + ex.Message);
+                CargarRoles(rolesSeleccionados);
+                return View(usuario);
+            }
+        }
+
+        // ---------- EDIT ----------
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var usuario = _repo.ObtenerPorId(id);
+            if (usuario == null) return NotFound();
+
+            var rolesActuales = _repo.ObtenerRolesDeUsuario(id).Select(r => r.Id).ToArray();
+            CargarRoles(rolesActuales);
+
+            return View(usuario);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(int id, Usuario usuario, int[] rolesSeleccionados)
+        {
+            if (id != usuario.Id) return BadRequest();
+
+            ModelState.Remove(nameof(Usuario.PasswordHash));
+
+            if (rolesSeleccionados == null || rolesSeleccionados.Length == 0)
+                ModelState.AddModelError("rolesSeleccionados", "Debe seleccionar al menos un rol.");
+
+            if (!ModelState.IsValid)
+            {
+                CargarRoles(rolesSeleccionados);
+                return View(usuario);
+            }
+
+            try
+            {
+                _repo.Editar(usuario);
+                _repo.AsignarRoles(id, rolesSeleccionados!);
+
+                TempData["Success"] = "Usuario actualizado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "Error al actualizar el usuario: " + ex.Message);
+                CargarRoles(rolesSeleccionados);
+                return View(usuario);
+            }
+        }
+
+        // ---------- CAMBIAR PASSWORD ----------
+        [HttpGet]
+        public IActionResult CambiarPassword(int id)
+        {
+            var usuario = _repo.ObtenerPorId(id);
+            if (usuario == null) return NotFound();
+
+            ViewBag.UsuarioId = id;
+            ViewBag.UsuarioNombre = usuario.NombreUsuario;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CambiarPassword(int id, string nuevaPassword, string confirmarPassword)
+        {
+            var usuario = _repo.ObtenerPorId(id);
+            if (usuario == null) return NotFound();
+
+            ViewBag.UsuarioId = id;
+            ViewBag.UsuarioNombre = usuario.NombreUsuario;
+
+            if (string.IsNullOrWhiteSpace(nuevaPassword) || nuevaPassword.Length < 6)
+                ModelState.AddModelError("", "La contraseña debe tener al menos 6 caracteres.");
+
+            if (nuevaPassword != confirmarPassword)
+                ModelState.AddModelError("", "Las contraseñas no coinciden.");
+
+            if (!ModelState.IsValid) return View();
+
+            try
+            {
+                _repo.CambiarPassword(id, PasswordHelper.Hash(nuevaPassword));
+                TempData["Success"] = "Contraseña actualizada correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "Error al cambiar la contraseña: " + ex.Message);
+                return View();
+            }
+        }
+
+        // ---------- DELETE ----------
+        [HttpGet]
+        public IActionResult Delete(int id)
+        {
+            var usuario = _repo.ObtenerPorId(id);
+            if (usuario == null) return NotFound();
+            return View(usuario);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            try
+            {
+                _repo.Eliminar(id);
+                TempData["Success"] = "Usuario eliminado correctamente.";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo eliminar: " + ex.Message;
+            }
             return RedirectToAction(nameof(Index));
         }
 
-        var roles = await _usuarioRepo.ObtenerRolesActivosAsync();
-        ViewBag.Roles = new SelectList(roles, "Id", "Nombre", rolId);
-        return View(usuario);
-    }
-
-    // ==========================================
-    // EDITAR USUARIO (Edit)
-    // ==========================================
-    [HttpGet]
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (HttpContext.Session.GetString("Rol") != "Admin")
-            return RedirectToAction("Index", "Login");
-
-        if (id == null) return NotFound();
-
-        var lista = await _usuarioRepo.ObtenerUsuariosSP();
-        var usuario = lista.FirstOrDefault(u => u.Id == id);
-        if (usuario == null) return NotFound();
-
-        int rolActualId = usuario.UsuarioRoles.FirstOrDefault()?.RolId ?? 0;
-        var roles = await _usuarioRepo.ObtenerRolesActivosAsync();
-        ViewBag.Roles = new SelectList(roles, "Id", "Nombre", rolActualId);
-
-        return View(usuario);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Usuario usuario, int rolId)
-    {
-        if (id != usuario.Id) return NotFound();
-
-        ModelState.Remove("UsuarioRoles");
-        ModelState.Remove("Telefono");
-
-        if (ModelState.IsValid)
+        // ---------- HELPERS ----------
+        private void CargarRoles(int[]? seleccionados = null)
         {
-            await _usuarioRepo.EditarUsuarioSP(usuario, rolId);
-            TempData["MensajeExito"] = "Los datos del usuario se actualizaron correctamente.";
-            return RedirectToAction(nameof(Index));
+            var roles = _rolRepo.ListarActivos();
+            ViewBag.Roles = roles.Select(r => new SelectListItem
+            {
+                Value = r.Id.ToString(),
+                Text = $"{r.Nombre} — {r.Descripcion}",
+                Selected = seleccionados != null && seleccionados.Contains(r.Id)
+            }).ToList();
         }
-
-        var roles = await _usuarioRepo.ObtenerRolesActivosAsync();
-        ViewBag.Roles = new SelectList(roles, "Id", "Nombre", rolId);
-        return View(usuario);
-    }
-
-    // ==========================================
-    // ELIMINAR USUARIO (Delete)
-    // ==========================================
-    [HttpGet]
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (HttpContext.Session.GetString("Rol") != "Admin")
-            return RedirectToAction("Index", "Login");
-
-        if (id == null) return NotFound();
-
-        var lista = await _usuarioRepo.ObtenerUsuariosSP();
-        var usuario = lista.FirstOrDefault(u => u.Id == id);
-        if (usuario == null) return NotFound();
-
-        return View(usuario);
-    }
-
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
-    {
-        await _usuarioRepo.EliminarUsuarioSP(id);
-        TempData["MensajeExito"] = "El usuario fue eliminado del sistema.";
-        return RedirectToAction(nameof(Index));
     }
 }

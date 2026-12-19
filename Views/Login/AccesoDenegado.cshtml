@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Acceso Denegado - SmileTech</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+    <div class="container vh-100 d-flex align-items-center justify-content-center">
+        <div class="text-center">
+            <h1 class="display-1 text-danger">🚫</h1>
+            <h2>Acceso denegado</h2>
+            <p class="text-muted">No tienes permisos para acceder a esta sección.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                Volver al inicio
+            </a>
+            <a asp-controller="Login" asp-action="Index" class="btn btn-outline-secondary">
+                Iniciar sesión con otra cuenta
+            </a>
+        </div>
+    </div>
+</body>
+</html>

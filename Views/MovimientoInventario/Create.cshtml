@@ -1,0 +1,79 @@
+﻿@model SmileTech.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Nuevo Movimiento";
+    var materiales = ViewBag.Materiales as SelectList;
+    var tipos = ViewBag.Tipos as List<SelectListItem>;
+}
+
+<h2 class="mb-3">Nuevo Movimiento de Inventario</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="MaterialId" class="form-label">Material</label>
+                <select asp-for="MaterialId" class="form-select"
+                        asp-items="@materiales">
+                    <option value="">— Seleccione un material —</option>
+                </select>
+                <span asp-validation-for="MaterialId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Tipo" class="form-label"></label>
+                    <select asp-for="Tipo" class="form-select" asp-items="@tipos">
+                        <option value="">— Seleccione —</option>
+                    </select>
+                    <span asp-validation-for="Tipo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Cantidad" class="form-label"></label>
+                    <input asp-for="Cantidad" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="Cantidad" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Motivo" class="form-label"></label>
+                <textarea asp-for="Motivo" class="form-control" rows="2"
+                          placeholder="Ej: Compra a proveedor, uso en tratamiento, merma..."></textarea>
+                <span asp-validation-for="Motivo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UsuarioResponsable" class="form-label"></label>
+                <input asp-for="UsuarioResponsable" class="form-control" />
+                <span asp-validation-for="UsuarioResponsable" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Registrar
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancelar
+            </a>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <strong>💡 Ayuda</strong>
+            </div>
+            <div class="card-body small">
+                <p><strong>ENTRADA:</strong> suma stock (compras, devoluciones).</p>
+                <p><strong>SALIDA:</strong> resta stock (uso en tratamientos, mermas).</p>
+                <p class="mb-0">El stock del material se actualiza automáticamente.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

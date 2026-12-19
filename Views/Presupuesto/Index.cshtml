@@ -1,0 +1,315 @@
+﻿@model IEnumerable<SmileTech.Models.Presupuesto>
+
+@{
+    ViewData["Title"] = "Gestión de Presupuestos";
+
+    int paginaActual = (int)ViewBag.Page;
+    int totalPaginas = (int)ViewBag.TotalPages;
+    int total = (int)ViewBag.Total;
+    string buscar = ViewBag.Buscar ?? "";
+    string estado = ViewBag.Estado ?? "";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-file-earmark-medical"></i>
+                Gestión de Presupuestos
+            </h2>
+            <p class="text-muted mb-0">
+                Administración de presupuestos odontológicos.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Nuevo presupuesto
+        </a>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total de presupuestos</p>
+                            <h3 class="fw-bold">@total</h3>
+                        </div>
+                        <i class="bi bi-file-earmark-text fs-1 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BÚSQUEDA Y FILTROS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">
+                            Buscar
+                        </label>
+
+                        <input type="text"
+                               name="buscar"
+                               value="@buscar"
+                               class="form-control"
+                               placeholder="Buscar por ID de paciente u observaciones..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            Estado
+                        </label>
+
+                        <select name="estado" class="form-select">
+                            <option value="">Todos los estados</option>
+
+                            <option value="Pendiente"
+                                    selected="@(estado == "Pendiente")">
+                                Pendiente
+                            </option>
+
+                            <option value="Aprobado"
+                                    selected="@(estado == "Aprobado")">
+                                Aprobado
+                            </option>
+
+                            <option value="Rechazado"
+                                    selected="@(estado == "Rechazado")">
+                                Rechazado
+                            </option>
+
+                            <option value="Vencido"
+                                    selected="@(estado == "Vencido")">
+                                Vencido
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Buscar
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Limpiar
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-list-ul"></i>
+                Lista de presupuestos
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Paciente ID</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Observaciones</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">
+                                        #@item.Id
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            Paciente #@item.PacienteId
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @item.Fecha.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td class="fw-bold text-success">
+                                        S/ @item.Total.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @switch (item.Estado)
+                                        {
+                                            case "Pendiente":
+                                                <span class="badge bg-warning text-dark">
+                                                    Pendiente
+                                                </span>
+                                                break;
+
+                                            case "Aprobado":
+                                                <span class="badge bg-success">
+                                                    Aprobado
+                                                </span>
+                                                break;
+
+                                            case "Rechazado":
+                                                <span class="badge bg-danger">
+                                                    Rechazado
+                                                </span>
+                                                break;
+
+                                            case "Vencido":
+                                                <span class="badge bg-secondary">
+                                                    Vencido
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-info">
+                                                    @item.Estado
+                                                </span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Observaciones)
+                                            ? "Sin observaciones"
+                                            : item.Observaciones.Length > 35
+                                                ? item.Observaciones.Substring(0, 35) + "..."
+                                                : item.Observaciones)
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="btn-group">
+
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info"
+                                               title="Ver detalle">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-warning"
+                                               title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger"
+                                               title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-folder2-open fs-1 text-muted"></i>
+                                    <p class="text-muted mt-2 mb-0">
+                                        No se encontraron presupuestos.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINACIÓN -->
+            @if (totalPaginas > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    <small class="text-muted">
+                        Página @paginaActual de @totalPaginas
+                    </small>
+
+                    <nav>
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(paginaActual - 1)"
+                                   asp-route-buscar="@buscar"
+                                   asp-route-estado="@estado">
+                                    Anterior
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= totalPaginas; i++)
+                            {
+                                <li class="page-item @(paginaActual == i ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@i"
+                                       asp-route-buscar="@buscar"
+                                       asp-route-estado="@estado">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(paginaActual >= totalPaginas ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(paginaActual + 1)"
+                                   asp-route-buscar="@buscar"
+                                   asp-route-estado="@estado">
+                                    Siguiente
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,135 @@
+﻿@model SmileTech.Models.Presupuesto
+
+@{
+    ViewData["Title"] = "Detalle del Presupuesto";
+}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-file-earmark-text"></i>
+                        Detalle del Presupuesto #@Model.Id
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Código</small>
+                            <h5 class="fw-bold">#@Model.Id</h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Paciente</small>
+                            <h5 class="fw-bold">
+                                Paciente #@Model.PacienteId
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Fecha de registro</small>
+                            <h5>
+                                @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Estado</small>
+
+                            <div class="mt-1">
+                                @switch (Model.Estado)
+                                {
+                                    case "Pendiente":
+                                        <span class="badge bg-warning text-dark fs-6">
+                                            Pendiente
+                                        </span>
+                                        break;
+
+                                    case "Aprobado":
+                                        <span class="badge bg-success fs-6">
+                                            Aprobado
+                                        </span>
+                                        break;
+
+                                    case "Rechazado":
+                                        <span class="badge bg-danger fs-6">
+                                            Rechazado
+                                        </span>
+                                        break;
+
+                                    case "Vencido":
+                                        <span class="badge bg-secondary fs-6">
+                                            Vencido
+                                        </span>
+                                        break;
+
+                                    default:
+                                        <span class="badge bg-info fs-6">
+                                            @Model.Estado
+                                        </span>
+                                        break;
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <hr />
+
+                            <small class="text-muted">
+                                Total del presupuesto
+                            </small>
+
+                            <h2 class="fw-bold text-success">
+                                S/ @Model.Total.ToString("N2")
+                            </h2>
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label fw-semibold">
+                                Observaciones
+                            </label>
+
+                            <div class="bg-light rounded p-3">
+                                @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                                    ? "Sin observaciones registradas."
+                                    : Model.Observaciones)
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-between">
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            Regresar
+                        </a>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-warning">
+                            <i class="bi bi-pencil"></i>
+                            Editar presupuesto
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

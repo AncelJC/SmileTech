@@ -1,57 +1,78 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SmileTech.Data;
+using SmileTech.Repositories;
 using SmileTech.Repository;
 using SmileTech.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ---------- Repositorios ----------
 builder.Services.AddScoped<EspecialidadRepository>();
 builder.Services.AddScoped<OdontologoRepository>();
 builder.Services.AddScoped<PacienteRepository>();
 builder.Services.AddScoped<CitaRepository>();
+builder.Services.AddScoped<RolRepository>();
 builder.Services.AddScoped<TratamientoRepository>();
 builder.Services.AddScoped<CategoriaTratamientoRepository>();
 builder.Services.AddScoped<HorarioOdontologoRepository>();
 builder.Services.AddScoped<UsuarioRepository>();
+builder.Services.AddScoped<MovimientoInventarioRepository>();
+builder.Services.AddScoped<MaterialRepository>();
+builder.Services.AddScoped<PresupuestoRepository>();
 
-// Chat IA: servicio de OpenRouter (la API key se coloca en appsettings.json).
+// ---------- Servicios ----------
 builder.Services.AddHttpClient<OpenRouterChatService>();
 
-// Add services to the container.
-builder.Services.AddControllersWithViews().AddSessionStateTempDataProvider();
+// ---------- MVC con autorización GLOBAL ----------
+builder.Services.AddControllersWithViews(options =>
+{
+    var policy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
+})
+.AddSessionStateTempDataProvider();
 
-
-// ==========================================
-// 3. CONEXIÓN A SQL SERVER
-// ==========================================
+// ---------- DbContext ----------
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddSession();
+// ---------- Session ----------
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// ---------- Authentication ----------
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login/Index";
+        options.LogoutPath = "/Login/Logout";
+        options.AccessDeniedPath = "/Login/AccesoDenegado";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-
-app.UseSession();
-app.UseRouting();
-
-app.UseAuthorization();
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Login}/{action=Index}/{id?}");
-
+// ---------- Pipeline ----------
 app.Use(async (context, next) =>
 {
     context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
@@ -59,5 +80,18 @@ app.Use(async (context, next) =>
     context.Response.Headers["Expires"] = "0";
     await next();
 });
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseSession();
+app.UseRouting();
+
+app.UseAuthentication();   // 👈 CLAVE: antes de UseAuthorization
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Login}/{action=Index}/{id?}");
 
 app.Run();

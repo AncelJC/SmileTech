@@ -1,0 +1,48 @@
+﻿@model SmileTech.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Detalle del Movimiento";
+}
+
+<h2 class="mb-3">Detalle del Movimiento</h2>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Movimiento #@Model.Id</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Material</dt>
+            <dd class="col-sm-9">@Model.Material?.Nombre</dd>
+
+            <dt class="col-sm-3">Tipo</dt>
+            <dd class="col-sm-9">
+                @if (Model.Tipo == "ENTRADA")
+                {
+                    <span class="badge bg-success">Entrada</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Salida</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Cantidad</dt>
+            <dd class="col-sm-9">@Model.Cantidad</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+
+            <dt class="col-sm-3">Motivo</dt>
+            <dd class="col-sm-9">@Model.Motivo</dd>
+
+            <dt class="col-sm-3">Responsable</dt>
+            <dd class="col-sm-9">@Model.UsuarioResponsable</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al listado
+        </a>
+    </div>
+</div>

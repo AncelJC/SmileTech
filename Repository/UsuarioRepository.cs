@@ -1,8 +1,8 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using System.Data;
+using Microsoft.Data.SqlClient;
 using SmileTech.Models;
-using System.Data;
 
-namespace SmileTech.Repository
+namespace SmileTech.Repositories
 {
     public class UsuarioRepository
     {
@@ -13,160 +13,207 @@ namespace SmileTech.Repository
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-        // 1. Validar Login con SP: sp_login_usuario
-        public async Task<(Usuario? usuario, string rol)> ValidarLoginSP(string nombreUsuario, string password)
-        {
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("sp_login_usuario", conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@NombreUsuario", nombreUsuario ?? "");
-                cmd.Parameters.AddWithValue("@PasswordHash", password ?? "");
-
-                await conn.OpenAsync();
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                    {
-                        var usuario = new Usuario
-                        {
-                            Id = Convert.ToInt32(reader["Id"]),
-                            NombreUsuario = reader["NombreUsuario"].ToString(),
-                            Nombres = reader["Nombres"].ToString(),
-                            Apellidos = reader["Apellidos"].ToString()
-                        };
-                        string rol = reader["Rol"].ToString() ?? "SinRol";
-                        return (usuario, rol);
-                    }
-                }
-            }
-            return (null, "");
-        }
-
-        // 2. Listar Usuarios con SP: sp_listar_usuarios
-        public async Task<List<Usuario>> ObtenerUsuariosSP()
+        // ---------- LISTAR PAGINADOS ----------
+        public (List<Usuario> Items, int TotalRegistros) ListarPaginados(int page = 1, int pageSize = 5)
         {
             var lista = new List<Usuario>();
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("sp_listar_usuarios", conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                await conn.OpenAsync();
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        var u = new Usuario
-                        {
-                            Id = Convert.ToInt32(reader["Id"]),
-                            NombreUsuario = reader["NombreUsuario"].ToString(),
-                            Nombres = reader["Nombres"].ToString(),
-                            Apellidos = reader["Apellidos"].ToString(),
-                            Email = reader["Email"].ToString(),
-                            PasswordHash = reader["PasswordHash"].ToString(),
-                            Telefono = reader["Telefono"].ToString(),
-                            Activo = Convert.ToBoolean(reader["Activo"]),
-                            FechaCreacion = Convert.ToDateTime(reader["FechaCreacion"]),
-                            UltimoAcceso = reader["UltimoAcceso"] == DBNull.Value ? null : Convert.ToDateTime(reader["UltimoAcceso"])
-                        };
+            int total = 0;
 
-                        if (reader["RolNombre"] != DBNull.Value)
-                        {
-                            u.UsuarioRoles.Add(new UsuarioRol
-                            {
-                                RolId = Convert.ToInt32(reader["RolId"]),
-                                Rol = new Rol
-                                {
-                                    Id = Convert.ToInt32(reader["RolId"]),
-                                    Nombre = reader["RolNombre"].ToString()
-                                }
-                            });
-                        }
-                        lista.Add(u);
-                    }
-                }
-            }
-            return lista;
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_listar_usuario_paginados", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@page", page);
+            cmd.Parameters.AddWithValue("@pageSize", pageSize);
+
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+                lista.Add(MapUsuarioBasico(reader));   // ← sin PasswordHash
+
+            if (reader.NextResult() && reader.Read())
+                total = reader.GetInt32(reader.GetOrdinal("TotalRegistros"));
+
+            return (lista, total);
         }
 
-        // 3. Crear Usuario con SP: sp_crear_usuario
-        public async Task CrearUsuarioSP(Usuario usuario, int rolId)
+        // ---------- OBTENER POR ID ----------
+        public Usuario? ObtenerPorId(int id)
         {
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("sp_crear_usuario", conn))
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_obtener_id_usuario", conn)
             {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@NombreUsuario", usuario.NombreUsuario);
-                cmd.Parameters.AddWithValue("@Nombres", usuario.Nombres);
-                cmd.Parameters.AddWithValue("@Apellidos", usuario.Apellidos);
-                cmd.Parameters.AddWithValue("@Email", usuario.Email);
-                cmd.Parameters.AddWithValue("@PasswordHash", usuario.PasswordHash);
-                cmd.Parameters.AddWithValue("@Telefono", (object?)usuario.Telefono ?? "");
-                cmd.Parameters.AddWithValue("@RolId", rolId);
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@Id", id);
 
-                await conn.OpenAsync();
-                await cmd.ExecuteNonQueryAsync();
-            }
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() ? MapUsuarioCompleto(reader) : null;
         }
 
-        // 4. Editar Usuario con SP: sp_editar_usuario
-        public async Task EditarUsuarioSP(Usuario usuario, int rolId)
+        // ---------- OBTENER POR USERNAME (login) ----------
+        public Usuario? ObtenerPorUsername(string username)
         {
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("sp_editar_usuario", conn))
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_obtener_usuario_por_username", conn)
             {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Id", usuario.Id);
-                cmd.Parameters.AddWithValue("@NombreUsuario", usuario.NombreUsuario);
-                cmd.Parameters.AddWithValue("@Nombres", usuario.Nombres);
-                cmd.Parameters.AddWithValue("@Apellidos", usuario.Apellidos);
-                cmd.Parameters.AddWithValue("@Email", usuario.Email);
-                cmd.Parameters.AddWithValue("@PasswordHash", usuario.PasswordHash);
-                cmd.Parameters.AddWithValue("@Telefono", (object?)usuario.Telefono ?? "");
-                cmd.Parameters.AddWithValue("@Activo", usuario.Activo);
-                cmd.Parameters.AddWithValue("@RolId", rolId);
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@NombreUsuario", username);
 
-                await conn.OpenAsync();
-                await cmd.ExecuteNonQueryAsync();
-            }
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() ? MapUsuarioCompleto(reader) : null;
         }
 
-        // 5. Eliminar Usuario con SP: sp_eliminar_usuario
-        public async Task EliminarUsuarioSP(int id)
+        // ---------- MAPEO BÁSICO (listados, sin PasswordHash) ----------
+        private static Usuario MapUsuarioBasico(SqlDataReader r) => new Usuario
         {
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("sp_eliminar_usuario", conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Id", id);
+            Id = r.GetInt32(r.GetOrdinal("Id")),
+            NombreUsuario = r.GetString(r.GetOrdinal("NombreUsuario")),
+            Nombres = r.GetString(r.GetOrdinal("Nombres")),
+            Apellidos = r.GetString(r.GetOrdinal("Apellidos")),
+            Email = r.GetString(r.GetOrdinal("Email")),
+            Telefono = r.GetString(r.GetOrdinal("Telefono")),
+            Activo = r.GetBoolean(r.GetOrdinal("Activo")),
+            FechaCreacion = r.GetDateTime(r.GetOrdinal("FechaCreacion")),
+            UltimoAcceso = r.IsDBNull(r.GetOrdinal("UltimoAcceso"))
+                                ? null
+                                : r.GetDateTime(r.GetOrdinal("UltimoAcceso"))
+        };
 
-                await conn.OpenAsync();
-                await cmd.ExecuteNonQueryAsync();
-            }
+        // ---------- MAPEO COMPLETO (incluye PasswordHash) ----------
+        private static Usuario MapUsuarioCompleto(SqlDataReader r)
+        {
+            var u = MapUsuarioBasico(r);
+            u.PasswordHash = r.GetString(r.GetOrdinal("PasswordHash"));
+            return u;
         }
 
-        // 6. Obtener lista de Roles activos (para los desplegables <select>)
-        public async Task<List<Rol>> ObtenerRolesActivosAsync()
+        // ---------- AGREGAR ----------
+        public int Agregar(Usuario u)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_agregar_usuario", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@NombreUsuario", u.NombreUsuario);
+            cmd.Parameters.AddWithValue("@Nombres", u.Nombres);
+            cmd.Parameters.AddWithValue("@Apellidos", u.Apellidos);
+            cmd.Parameters.AddWithValue("@Email", u.Email);
+            cmd.Parameters.AddWithValue("@PasswordHash", u.PasswordHash);
+            cmd.Parameters.AddWithValue("@Telefono", (object?)u.Telefono ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@Activo", u.Activo);
+
+            conn.Open();
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+
+        // ---------- EDITAR ----------
+        public void Editar(Usuario u)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_editar_usuario", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@Id", u.Id);
+            cmd.Parameters.AddWithValue("@NombreUsuario", u.NombreUsuario);
+            cmd.Parameters.AddWithValue("@Nombres", u.Nombres);
+            cmd.Parameters.AddWithValue("@Apellidos", u.Apellidos);
+            cmd.Parameters.AddWithValue("@Email", u.Email);
+            cmd.Parameters.AddWithValue("@Telefono", (object?)u.Telefono ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@Activo", u.Activo);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // ---------- CAMBIAR PASSWORD ----------
+        public void CambiarPassword(int id, string passwordHash)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_cambiar_password", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@Id", id);
+            cmd.Parameters.AddWithValue("@PasswordHash", passwordHash);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // ---------- ACTUALIZAR ÚLTIMO ACCESO ----------
+        public void ActualizarUltimoAcceso(int id)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_actualizar_ultimo_acceso", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // ---------- ELIMINAR ----------
+        public void Eliminar(int id)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_eliminar_usuario", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // ---------- ROLES ----------
+        public List<Rol> ObtenerRolesDeUsuario(int usuarioId)
         {
             var roles = new List<Rol>();
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand("SELECT Id, Nombre FROM Roles WHERE Activo = 1", conn))
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_obtener_roles_de_usuario", conn)
             {
-                await conn.OpenAsync();
-                using (var reader = await cmd.ExecuteReaderAsync())
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@UsuarioId", usuarioId);
+
+            conn.Open();
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                roles.Add(new Rol
                 {
-                    while (await reader.ReadAsync())
-                    {
-                        roles.Add(new Rol
-                        {
-                            Id = reader.GetInt32(0),
-                            Nombre = reader.GetString(1)
-                        });
-                    }
-                }
+                    Id = reader.GetInt32(reader.GetOrdinal("Id")),
+                    Nombre = reader.GetString(reader.GetOrdinal("Nombre"))
+                });
             }
             return roles;
         }
+
+        public void AsignarRoles(int usuarioId, IEnumerable<int> rolIds)
+        {
+            var csv = string.Join(",", rolIds);
+
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = new SqlCommand("sp_asignar_roles_usuario", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+            cmd.Parameters.AddWithValue("@UsuarioId", usuarioId);
+            cmd.Parameters.AddWithValue("@RolIds", csv);
+
+            conn.Open();
+            cmd.ExecuteNonQuery();
+        }
     }
 }
-

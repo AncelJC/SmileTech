@@ -1,4 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
+﻿
+using Microsoft.Data.SqlClient;
+using System.Data;
 using SmileTech.Models;
 
 namespace SmileTech.Repository
@@ -7,175 +9,185 @@ namespace SmileTech.Repository
     {
         private readonly string _connectionString;
 
-        public TratamientoRepository(IConfiguration configuracion)
+        public TratamientoRepository(IConfiguration configuration)
         {
-            _connectionString = configuracion.GetConnectionString("DefaultConnection");
+            _connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException(
+                    "No se encontró la conexión DefaultConnection.");
         }
 
-        public async Task<(List<Tratamiento> tratamientos, int totalRegistros)> ObtenerTratamientosPaginadosSP(int page, int pageSize)
+
+        public List<Tratamiento> ListarPaginados(
+            int page,
+            int pageSize,
+            string? buscar,
+            out int totalRegistros)
         {
-            var lista = new List<Tratamiento>();
-            var sql = "dbo.sp_listar_tratamiento_paginados";
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
+            List<Tratamiento> lista = new();
+
+            using SqlConnection cn = new(_connectionString);
+            using SqlCommand cmd = new(
+                "dbo.sp_listar_tratamientos_paginados", cn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@Page", page);
+            cmd.Parameters.AddWithValue("@PageSize", pageSize);
+            cmd.Parameters.AddWithValue("@Buscar",
+                string.IsNullOrWhiteSpace(buscar)
+                    ? DBNull.Value
+                    : buscar.Trim());
+
+            SqlParameter totalParam = new(
+                "@TotalRegistros", SqlDbType.Int)
             {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@page", page);
-                cmd.Parameters.AddWithValue("@pageSize", pageSize);
+                Direction = ParameterDirection.Output
+            };
 
-                await conn.OpenAsync();
+            cmd.Parameters.Add(totalParam);
 
-                using (var reader = await cmd.ExecuteReaderAsync())
+            cn.Open();
+
+            using SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                lista.Add(MapearTratamiento(dr));
+            }
+
+            dr.Close();
+
+            totalRegistros = totalParam.Value != DBNull.Value
+                ? Convert.ToInt32(totalParam.Value)
+                : 0;
+
+            return lista;
+        }
+
+        public Tratamiento? ObtenerPorId(int id)
+        {
+            Tratamiento? tratamiento = null;
+
+            using SqlConnection cn = new(_connectionString);
+            using SqlCommand cmd = new(
+                "dbo.sp_obtener_tratamiento", cn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            cn.Open();
+
+            using SqlDataReader dr = cmd.ExecuteReader();
+
+            if (dr.Read())
+            {
+                tratamiento = MapearTratamiento(dr);
+            }
+
+            return tratamiento;
+        }
+
+
+        public int Registrar(Tratamiento tratamiento)
+        {
+            using SqlConnection cn = new(_connectionString);
+            using SqlCommand cmd = new(
+                "dbo.sp_registrar_tratamiento", cn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            AgregarParametros(cmd, tratamiento);
+
+            cn.Open();
+
+            object? resultado = cmd.ExecuteScalar();
+
+            return Convert.ToInt32(resultado);
+        }
+
+
+        public bool Actualizar(Tratamiento tratamiento)
+        {
+            using SqlConnection cn = new(_connectionString);
+            using SqlCommand cmd = new(
+                "dbo.sp_actualizar_tratamiento", cn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@Id", tratamiento.Id);
+
+            AgregarParametros(cmd, tratamiento);
+
+            cn.Open();
+
+            int filas = Convert.ToInt32(cmd.ExecuteScalar());
+
+            return filas > 0;
+        }
+
+        public bool Desactivar(int id)
+        {
+            using SqlConnection cn = new(_connectionString);
+            using SqlCommand cmd = new(
+                "dbo.sp_desactivar_tratamiento", cn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            cn.Open();
+
+            int filas = Convert.ToInt32(cmd.ExecuteScalar());
+
+            return filas > 0;
+        }
+
+        private void AgregarParametros(
+            SqlCommand cmd,
+            Tratamiento tratamiento)
+        {
+            cmd.Parameters.Add("@Nombre", SqlDbType.NVarChar, 150)
+                .Value = tratamiento.Nombre;
+
+            cmd.Parameters.Add("@Descripcion", SqlDbType.NVarChar, -1)
+                .Value = tratamiento.Descripcion;
+
+            cmd.Parameters.Add("@CategoriaTratamientoId", SqlDbType.Int)
+                .Value = tratamiento.CategoriaTratamientoId;
+
+            cmd.Parameters.Add("@Precio", SqlDbType.Decimal).Value =
+                tratamiento.Precio;
+
+            cmd.Parameters["@Precio"].Precision = 10;
+            cmd.Parameters["@Precio"].Scale = 2;
+
+            cmd.Parameters.Add("@DuracionMinutos", SqlDbType.Int)
+                .Value = tratamiento.DuracionMinutos;
+
+            cmd.Parameters.Add("@Activo", SqlDbType.Bit)
+                .Value = tratamiento.Activo;
+        }
+
+
+        private Tratamiento MapearTratamiento(SqlDataReader dr)
+        {
+            return new Tratamiento
+            {
+                Id = Convert.ToInt32(dr["Id"]),
+                Nombre = dr["Nombre"].ToString()!,
+                Descripcion = dr["Descripcion"].ToString()!,
+                CategoriaTratamientoId =
+                    Convert.ToInt32(dr["CategoriaTratamientoId"]),
+
+                CategoriaTratamiento = new CategoriaTratamiento
                 {
-                    while (await reader.ReadAsync())
-                    {
-                        var tratamiento = new Tratamiento
-                        {
-                            Id = reader.GetInt32(0),
-                            Nombre = reader.GetString(1),
-                            Descripcion = reader.IsDBNull(2) ? null : reader.GetString(2),
-                            CategoriaTratamientoId = reader.GetInt32(3),
-                            Precio = reader.GetDecimal(5),
-                            DuracionMinutos = reader.GetInt32(6),
-                            Activo = reader.GetBoolean(7)
-                        };
+                    Nombre = dr["NombreCategoria"].ToString()!
+                },
 
-                        if (!reader.IsDBNull(4))
-                        {
-                            tratamiento.CategoriaTratamiento = new CategoriaTratamiento
-                            {
-                                Id = tratamiento.CategoriaTratamientoId,
-                                Nombre = reader.GetString(4)
-                            };
-                        }
-
-                        lista.Add(tratamiento);
-                    }
-
-                    await reader.NextResultAsync();
-                    int total = 0;
-                    if (await reader.ReadAsync())
-                    {
-                        total = reader.GetInt32(0);
-                    }
-                    return (lista, total);
-                }
-            }
+                Precio = Convert.ToDecimal(dr["Precio"]),
+                DuracionMinutos =
+                    Convert.ToInt32(dr["DuracionMinutos"]),
+                Activo = Convert.ToBoolean(dr["Activo"])
+            };
         }
-        // Funciona para insertar una categoria con sp
-        public async Task AgregarTratamientoSP(Tratamiento tratamiento)
-        {
-            var sql = "dbo.sp_agregar_tratamiento";
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Nombre", tratamiento.Nombre);
-                cmd.Parameters.AddWithValue("@Descripcion", tratamiento.Descripcion);
-                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
-                cmd.Parameters.AddWithValue("@Precio", tratamiento.Precio);
-                cmd.Parameters.AddWithValue("@DuracionMinutos", tratamiento.DuracionMinutos);
-                cmd.Parameters.AddWithValue("@Activo", tratamiento.Activo);
-                await conn.OpenAsync();
-                await cmd.ExecuteNonQueryAsync();
-            }
-        }
-
-        // Funciona para obtener una tratamiento con SP
-        public async Task<Tratamiento> ObtenerPorIdTratamientoSP(int id)
-        {
-            var sql = "dbo.sp_obtener_id_tratamiento";
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Id", id);
-
-                await conn.OpenAsync();
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                    {
-                        return new Tratamiento
-                        {
-                            Id = Convert.ToInt32(reader["Id"]),
-                            Nombre = reader["Nombre"].ToString(),
-                            Descripcion = reader["Descripcion"] == DBNull.Value ? null : reader["Descripcion"].ToString(),
-                            Precio = Convert.ToDecimal(reader["Precio"]),
-                            DuracionMinutos = Convert.ToInt32(reader["DuracionMinutos"]),
-                            Activo = Convert.ToBoolean(reader["Activo"]),
-                            CategoriaTratamientoId = Convert.ToInt32(reader["CategoriaTratamientoId"])
-                        };
-                    }
-                }
-
-            }
-            return null;
-        }
-
-        // Funciona para editar una tratamiento con sp
-        public async Task EditarTratamientoSP(Tratamiento tratamiento)
-        {
-            var sql = "dbo.sp_editar_tratamiento";
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Id", tratamiento.Id);
-                cmd.Parameters.AddWithValue("@Nombre", tratamiento.Nombre);
-                cmd.Parameters.AddWithValue("@Descripcion", tratamiento.Descripcion);
-                cmd.Parameters.AddWithValue("@CategoriaTratamientoId", tratamiento.CategoriaTratamientoId);
-                cmd.Parameters.AddWithValue("@Precio", tratamiento.Precio);
-                cmd.Parameters.AddWithValue("@DuracionMinutos", tratamiento.DuracionMinutos);
-                cmd.Parameters.AddWithValue("@Activo", tratamiento.Activo);
-                await conn.OpenAsync();
-                await cmd.ExecuteNonQueryAsync();
-            }
-        }
-
-        // Funciona para eliminar una categoria con sp
-        public async Task EliminarTratamientoSP(int id)
-        {
-            var sql = "dbo.sp_eliminar_tratamiento";
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@Id", id);
-                await conn.OpenAsync();
-                await cmd.ExecuteReaderAsync();
-            }
-        }
-
-        public async Task<EstadisticasTratamiento> ObtenerEstadisticasTratamientoSP()
-        {
-            var estadisticas = new EstadisticasTratamiento();
-            var sql = "dbo.sp_obtener_estadisticas_tratamiento";
-
-            using (var conn = new SqlConnection(_connectionString))
-            using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                await conn.OpenAsync();
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                    {
-                        estadisticas.TotalTratamientos = Convert.ToInt32(reader["TotalTratamientos"]);
-                        estadisticas.TratamientosActivos = Convert.ToInt32(reader["TratamientosActivos"]);
-                        estadisticas.TratamientosInactivos = Convert.ToInt32(reader["TratamientosInactivos"]);
-                        estadisticas.PrecioPromedio = Convert.ToDecimal(reader["PrecioPromedio"]);
-                        estadisticas.DuracionPromedio = Convert.ToDecimal(reader["DuracionPromedio"]);
-                        estadisticas.TratamientoMasCostosoNombre = reader["TratamientoMasCostosoNombre"] == DBNull.Value ? null
-                            : reader["TratamientoMasCostosoNombre"].ToString();
-                        estadisticas.TratamientoMasCostosoPrecio = reader["TratamientoMasCostosoPrecio"] == DBNull.Value ? null
-                            : Convert.ToDecimal(reader["TratamientoMasCostosoPrecio"]);
-                    }
-                }
-            }
-
-            return estadisticas;
-        }
-
     }
 }
