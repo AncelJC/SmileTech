@@ -1,0 +1,53 @@
+﻿@model SmileTech.Models.DetalleHistoria
+
+@{
+    ViewData["Title"] = "Agregar Detalle";
+    var historia = ViewBag.Historia as SmileTech.Models.HistoriaClinica;
+}
+
+<h2 class="mb-3">Agregar Detalle a Historia #@historia.Id</h2>
+<p class="text-muted">Paciente: <strong>@historia.Paciente?.Nombres</strong></p>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <input type="hidden" asp-for="HistoriaClinicaId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Procedimiento" class="form-label"></label>
+                <input asp-for="Procedimiento" class="form-control" />
+                <span asp-validation-for="Procedimiento" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PiezaDental" class="form-label"></label>
+                    <input asp-for="PiezaDental" class="form-control" placeholder="Ej: 18, 24" />
+                    <span asp-validation-for="PiezaDental" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Precio" class="form-label"></label>
+                    <input asp-for="Precio" class="form-control" type="number" step="0.01" min="0" />
+                    <span asp-validation-for="Precio" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observacion" class="form-label"></label>
+                <textarea asp-for="Observacion" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Guardar
+            </button>
+            <a asp-action="Index" asp-route-historiaId="@Model.HistoriaClinicaId" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

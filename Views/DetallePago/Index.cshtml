@@ -1,0 +1,127 @@
+﻿@model IEnumerable<SmileTech.Models.DetallePago>
+
+@{
+    ViewData["Title"] = "Detalles del pago";
+    var pago = ViewBag.Pago as SmileTech.Models.Pago;
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                <i class="bi bi-list-check text-primary"></i> Detalles del pago
+            </h2>
+            <p class="text-muted">Administración de conceptos y tratamientos.</p>
+        </div>
+
+        <a asp-action="Create" asp-route-pagoId="@pago?.Id"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Agregar detalle
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (pago != null)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <small class="text-muted">Código de pago</small>
+                        <h5>PAG-@pago.Id.ToString("D5")</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Paciente</small>
+                        <h5>@pago.Paciente?.Nombres</h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted">Fecha</small>
+                        <h5>@pago.Fecha.ToString("dd/MM/yyyy")</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Concepto</th>
+                            <th>Tratamiento ID</th>
+                            <th>Cantidad</th>
+                            <th>Precio unitario</th>
+                            <th>Subtotal</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No hay detalles registrados.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var d in Model)
+                            {
+                                <tr>
+                                    <td>@d.Id</td>
+                                    <td class="fw-semibold">@d.Concepto</td>
+                                    <td>@(d.TratamientoId?.ToString() ?? "Manual")</td>
+                                    <td>@d.Cantidad</td>
+                                    <td>S/ @d.PrecioUnitario.ToString("N2")</td>
+                                    <td class="fw-bold">S/ @d.Subtotal.ToString("N2")</td>
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@d.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@d.Id"
+                                           class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (pago != null)
+            {
+                <div class="text-end mt-3">
+                    <h4 class="fw-bold">
+                        Total del pago: S/ @pago.Total.ToString("N2")
+                    </h4>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Pago" asp-action="Details"
+           asp-route-id="@pago?.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al pago
+        </a>
+    </div>
+
+</div>

@@ -1,0 +1,44 @@
+﻿@model SmileTech.Models.HistoriaClinica
+
+@{
+    ViewData["Title"] = "Eliminar Historia Clínica";
+}
+
+<h2 class="mb-3 text-danger">Eliminar Historia Clínica</h2>
+
+<div class="alert alert-warning">
+    ¿Estás seguro de que deseas eliminar esta historia clínica?
+    <strong>Se eliminarán también todos sus detalles.</strong>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Historia #@Model.Id — @Model.Paciente?.Nombres</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Odontólogo</dt>
+            <dd class="col-sm-9">@Model.NombreOdontologo</dd>
+
+            <dt class="col-sm-3">Motivo</dt>
+            <dd class="col-sm-9">@Model.MotivoConsulta</dd>
+
+            <dt class="col-sm-3">Diagnóstico</dt>
+            <dd class="col-sm-9">@Model.Diagnostico</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <form asp-action="Delete" method="post" class="d-inline">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Confirmar eliminación
+            </button>
+        </form>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>

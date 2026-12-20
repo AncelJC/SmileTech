@@ -1,0 +1,556 @@
+﻿@model SmileTech.Models.Odontograma
+
+@{
+    ViewData["Title"] = "Detalle del Odontograma";
+
+    // Colores según el estado de cada pieza dental
+    var colores = new Dictionary<string, (string bg, string text)>
+    {
+        ["Sano"] = ("#d4edda", "#155724"),
+        ["Caries"] = ("#f8d7da", "#721c24"),
+        ["Obturado"] = ("#cce5ff", "#004085"),
+        ["Extraido"] = ("#e2e3e5", "#383d41"),
+        ["Corona"] = ("#fff3cd", "#856404"),
+        ["Endodoncia"] = ("#e2d9f3", "#432874"),
+        ["Sellante"] = ("#d1ecf1", "#0c5460")
+    };
+
+    // Agrupar piezas por número
+    var piezasPorNumero = Model.Piezas?
+        .GroupBy(p => p.NumeroPieza)
+        .ToDictionary(g => g.Key, g => g.First())
+        ?? new Dictionary<string, SmileTech.Models.PiezaDental>();
+
+    // Cuadrantes FDI
+    string[] superiorDerecho = { "18", "17", "16", "15", "14", "13", "12", "11" };
+    string[] superiorIzq = { "21", "22", "23", "24", "25", "26", "27", "28" };
+    string[] inferiorDer = { "48", "47", "46", "45", "44", "43", "42", "41" };
+    string[] inferiorIzq = { "31", "32", "33", "34", "35", "36", "37", "38" };
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+
+            <div class="card border-0 shadow-sm">
+
+                <!-- CABECERA -->
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        Odontograma #@Model.Id — @Model.Paciente?.Nombres
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- DATOS DEL ODONTOGRAMA -->
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Paciente</small>
+                            <h6 class="fw-bold mb-0">
+                                @(Model.Paciente?.Nombres ?? $"Paciente #{Model.PacienteId}")
+                            </h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Fecha</small>
+                            <h6 class="fw-bold mb-0">
+                                @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+                            </h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Observaciones</small>
+                            <h6 class="mb-0">
+                                @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                                    ? "—"
+                                    : Model.Observaciones)
+                            </h6>
+                        </div>
+
+                    </div>
+
+                    <!-- LEYENDA -->
+                    <h6 class="fw-bold mb-2">Leyenda de estados</h6>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge" style="background:#d4edda;color:#155724;">Sano</span>
+                        <span class="badge" style="background:#f8d7da;color:#721c24;">Caries</span>
+                        <span class="badge" style="background:#cce5ff;color:#004085;">Obturado</span>
+                        <span class="badge" style="background:#e2e3e5;color:#383d41;">Extraído</span>
+                        <span class="badge" style="background:#fff3cd;color:#856404;">Corona</span>
+                        <span class="badge" style="background:#e2d9f3;color:#432874;">Endodoncia</span>
+                        <span class="badge" style="background:#d1ecf1;color:#0c5460;">Sellante</span>
+                    </div>
+
+                    <!-- ODONTOGRAMA -->
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-grid"></i> Representación dental
+                    </h5>
+
+                    <div class="odontograma-wrapper">
+
+                        <!-- CUADRANTE SUPERIOR -->
+                        <div class="fila-superior">
+
+                            <!-- SUPERIOR DERECHO -->
+                            <div class="cuadrante cuadrante-derecho">
+
+                                @foreach (var num in superiorDerecho)
+                                {
+                                    var pieza = piezasPorNumero.GetValueOrDefault(num);
+                                    var estado = pieza?.Estado ?? "";
+
+                                    var color = colores.TryGetValue(estado, out var encontrado)
+                                        ? encontrado
+                                        : (bg: "#ffffff", text: "#333333");
+
+                                    var tooltip = pieza != null
+                                        ? $"{num} — {estado}\nSuperficies: {pieza.Superficies ?? "—"}\nObservaciones: {pieza.Observaciones ?? "—"}"
+                                        : $"{num} — Sin registro";
+
+                                    <div class="diente @(pieza != null ? "con-datos" : "")"
+                                         style="background:@color.bg; color:@color.text;"
+                                         title="@tooltip">
+
+                                        <div class="numero-diente">@num</div>
+
+                                        @if (pieza != null)
+                                        {
+                                            <div class="estado-diente">@pieza.Estado</div>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="separador-vertical"></div>
+
+                            <!-- SUPERIOR IZQUIERDO -->
+                            <div class="cuadrante cuadrante-izquierdo">
+
+                                @foreach (var num in superiorIzq)
+                                {
+                                    var pieza = piezasPorNumero.GetValueOrDefault(num);
+                                    var estado = pieza?.Estado ?? "";
+
+                                    var color = colores.TryGetValue(estado, out var encontrado)
+                                        ? encontrado
+                                        : (bg: "#ffffff", text: "#333333");
+
+                                    var tooltip = pieza != null
+                                        ? $"{num} — {estado}\nSuperficies: {pieza.Superficies ?? "—"}\nObservaciones: {pieza.Observaciones ?? "—"}"
+                                        : $"{num} — Sin registro";
+
+                                    <div class="diente @(pieza != null ? "con-datos" : "")"
+                                         style="background:@color.bg; color:@color.text;"
+                                         title="@tooltip">
+
+                                        <div class="numero-diente">@num</div>
+
+                                        @if (pieza != null)
+                                        {
+                                            <div class="estado-diente">@pieza.Estado</div>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <div class="separador-horizontal"></div>
+
+                        <!-- CUADRANTE INFERIOR -->
+                        <div class="fila-inferior">
+
+                            <!-- INFERIOR DERECHO -->
+                            <div class="cuadrante cuadrante-derecho">
+
+                                @foreach (var num in inferiorDer)
+                                {
+                                    var pieza = piezasPorNumero.GetValueOrDefault(num);
+                                    var estado = pieza?.Estado ?? "";
+
+                                    var color = colores.TryGetValue(estado, out var encontrado)
+                                        ? encontrado
+                                        : (bg: "#ffffff", text: "#333333");
+
+                                    var tooltip = pieza != null
+                                        ? $"{num} — {estado}\nSuperficies: {pieza.Superficies ?? "—"}\nObservaciones: {pieza.Observaciones ?? "—"}"
+                                        : $"{num} — Sin registro";
+
+                                    <div class="diente @(pieza != null ? "con-datos" : "")"
+                                         style="background:@color.bg; color:@color.text;"
+                                         title="@tooltip">
+
+                                        <div class="numero-diente">@num</div>
+
+                                        @if (pieza != null)
+                                        {
+                                            <div class="estado-diente">@pieza.Estado</div>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="separador-vertical"></div>
+
+                            <!-- INFERIOR IZQUIERDO -->
+                            <div class="cuadrante cuadrante-izquierdo">
+
+                                @foreach (var num in inferiorIzq)
+                                {
+                                    var pieza = piezasPorNumero.GetValueOrDefault(num);
+                                    var estado = pieza?.Estado ?? "";
+
+                                    var color = colores.TryGetValue(estado, out var encontrado)
+                                        ? encontrado
+                                        : (bg: "#ffffff", text: "#333333");
+
+                                    var tooltip = pieza != null
+                                        ? $"{num} — {estado}\nSuperficies: {pieza.Superficies ?? "—"}\nObservaciones: {pieza.Observaciones ?? "—"}"
+                                        : $"{num} — Sin registro";
+
+                                    <div class="diente @(pieza != null ? "con-datos" : "")"
+                                         style="background:@color.bg; color:@color.text;"
+                                         title="@tooltip">
+
+                                        <div class="numero-diente">@num</div>
+
+                                        @if (pieza != null)
+                                        {
+                                            <div class="estado-diente">@pieza.Estado</div>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACCIONES Y LISTADO DE PIEZAS -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 mb-3">
+
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-ul"></i>
+                            Piezas registradas (@(Model.Piezas?.Count() ?? 0))
+                        </h5>
+
+                        <div class="d-flex gap-2">
+
+                            <a asp-controller="PiezaDental"
+                               asp-action="Create"
+                               asp-route-odontogramaId="@Model.Id"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-plus-circle"></i>
+                                Agregar Pieza
+                            </a>
+
+                            <a asp-controller="PiezaDental"
+                               asp-action="Index"
+                               asp-route-odontogramaId="@Model.Id"
+                               class="btn btn-sm btn-outline-secondary">
+
+                                <i class="bi bi-gear"></i>
+                                Gestionar Piezas
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    @if (Model.Piezas == null || !Model.Piezas.Any())
+                    {
+                        <div class="alert alert-light border text-center text-muted">
+
+                            <i class="bi bi-inbox"></i>
+
+                            Este odontograma no tiene piezas registradas.
+
+                            <a asp-controller="PiezaDental"
+                               asp-action="Create"
+                               asp-route-odontogramaId="@Model.Id"
+                               class="alert-link">
+
+                                Agregar la primera
+                            </a>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+
+                            <table class="table table-sm table-striped align-middle">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Pieza</th>
+                                        <th>Estado</th>
+                                        <th>Superficies</th>
+                                        <th>Observaciones</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var p in Model.Piezas)
+                                    {
+                                        var estado = p.Estado ?? "";
+
+                                        var colorEstado = colores.TryGetValue(estado, out var encontrado)
+                                            ? encontrado
+                                            : (bg: "#ffffff", text: "#333333");
+
+                                        <tr>
+
+                                            <td>@p.Id</td>
+
+                                            <td>
+                                                <strong>@p.NumeroPieza</strong>
+                                            </td>
+
+                                            <td>
+                                                <span class="badge"
+                                                      style="background:@colorEstado.bg;color:@colorEstado.text;">
+                                                    @p.Estado
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @(string.IsNullOrEmpty(p.Superficies)
+                                                    ? "—"
+                                                    : p.Superficies)
+                                            </td>
+
+                                            <td>
+                                                @(string.IsNullOrEmpty(p.Observaciones)
+                                                    ? "—"
+                                                    : p.Observaciones)
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <a asp-controller="PiezaDental"
+                                                   asp-action="Edit"
+                                                   asp-route-id="@p.Id"
+                                                   class="btn btn-sm btn-warning"
+                                                   title="Editar">
+
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+
+                                                <a asp-controller="PiezaDental"
+                                                   asp-action="Delete"
+                                                   asp-route-id="@p.Id"
+                                                   class="btn btn-sm btn-danger"
+                                                   title="Eliminar">
+
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+
+                    <!-- BOTONES INFERIORES -->
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Regresar
+                        </a>
+
+                        <div class="d-flex gap-2">
+
+                            <a asp-action="Edit"
+                               asp-route-id="@Model.Id"
+                               class="btn btn-warning">
+
+                                <i class="bi bi-pencil"></i>
+                                Editar
+                            </a>
+
+                            <a asp-controller="PiezaDental"
+                               asp-action="Index"
+                               asp-route-odontogramaId="@Model.Id"
+                               class="btn btn-primary">
+
+                                <i class="bi bi-grid-3x3-gap"></i>
+                                Gestionar Piezas
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .odontograma-wrapper {
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        overflow-x: auto;
+    }
+
+    .fila-superior,
+    .fila-inferior {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 650px;
+    }
+
+    .cuadrante {
+        display: flex;
+        flex: 1;
+        justify-content: space-around;
+    }
+
+    .cuadrante-derecho {
+        flex-direction: row;
+    }
+
+    .cuadrante-izquierdo {
+        flex-direction: row;
+    }
+
+    .diente {
+        width: 70px;
+        height: 70px;
+        margin: 4px;
+        border: 2px solid #adb5bd;
+        border-radius: 0.4rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        text-align: center;
+        cursor: default;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .diente.con-datos {
+            border-color: #6c757d;
+            cursor: pointer;
+        }
+
+            .diente.con-datos:hover {
+                transform: scale(1.08);
+                box-shadow: 0 4px 12px rgba(0,0,0,.2);
+                z-index: 2;
+            }
+
+    .numero-diente {
+        font-weight: 700;
+        font-size: 0.95rem;
+        line-height: 1;
+        margin-bottom: 2px;
+    }
+
+    .estado-diente {
+        font-size: 0.65rem;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .separador-vertical {
+        width: 4px;
+        height: 70px;
+        background: #dee2e6;
+        margin: 0 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
+    .separador-horizontal {
+        height: 4px;
+        background: #dee2e6;
+        margin: 8px 0;
+        border-radius: 2px;
+        min-width: 650px;
+    }
+
+    @@media (max-width: 992px) {
+
+        .diente {
+            width: 50px;
+            height: 50px;
+            margin: 2px;
+        }
+
+        .numero-diente {
+            font-size: 0.8rem;
+        }
+
+        .estado-diente {
+            font-size: 0.55rem;
+        }
+
+        .separador-vertical {
+            height: 50px;
+            margin: 0 4px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .diente {
+            width: 36px;
+            height: 36px;
+            margin: 1px;
+        }
+
+        .numero-diente {
+            font-size: 0.7rem;
+        }
+
+        .estado-diente {
+            display: none;
+        }
+
+        .separador-vertical {
+            height: 36px;
+            margin: 0 2px;
+        }
+    }
+
+</style>

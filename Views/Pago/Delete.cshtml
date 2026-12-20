@@ -1,0 +1,46 @@
+﻿@model SmileTech.Models.Pago
+
+@{
+    ViewData["Title"] = "Eliminar pago";
+}
+
+<div class="container py-5">
+
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:650px">
+
+        <div class="card-body p-4 text-center">
+
+            <i class="bi bi-exclamation-triangle text-danger display-3"></i>
+
+            <h3 class="fw-bold mt-3">¿Eliminar este pago?</h3>
+
+            <p class="text-muted">
+                Esta acción eliminará el registro del pago.
+                Verifica que no existan restricciones por sus detalles asociados.
+            </p>
+
+            <div class="bg-light rounded p-3 text-start mb-4">
+                <p><strong>Código:</strong> PAG-@Model.Id.ToString("D5")</p>
+                <p><strong>Paciente:</strong> @Model.Paciente?.Nombres</p>
+                <p><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy")</p>
+                <p><strong>Total:</strong> S/ @Model.Total.ToString("N2")</p>
+                <p class="mb-0"><strong>Estado:</strong> @Model.Estado</p>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Confirmar eliminación
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,53 @@
+﻿@model SmileTech.Models.DetallePago
+
+@{
+    ViewData["Title"] = "Eliminar detalle";
+    var pago = ViewBag.Pago as SmileTech.Models.Pago;
+}
+
+<div class="container py-5">
+
+    <div class="card border-0 shadow-sm mx-auto" style="max-width:650px">
+
+        <div class="card-body p-4 text-center">
+
+            <i class="bi bi-exclamation-triangle text-danger display-3"></i>
+
+            <h3 class="fw-bold mt-3">¿Eliminar este detalle?</h3>
+
+            <p class="text-muted">
+                Se eliminará el concepto seleccionado del pago.
+            </p>
+
+            <div class="bg-light rounded p-3 text-start mb-4">
+
+                <p><strong>Pago:</strong> PAG-@Model.PagoId.ToString("D5")</p>
+                <p><strong>Paciente:</strong> @pago?.Paciente?.Nombres</p>
+                <p><strong>Concepto:</strong> @Model.Concepto</p>
+                <p><strong>Cantidad:</strong> @Model.Cantidad</p>
+                <p><strong>Precio:</strong> S/ @Model.PrecioUnitario.ToString("N2")</p>
+
+                <p class="mb-0">
+                    <strong>Subtotal:</strong>
+                    S/ @Model.Subtotal.ToString("N2")
+                </p>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-action="Index" asp-route-pagoId="@Model.PagoId"
+                       class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Eliminar detalle
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>

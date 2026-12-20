@@ -1,0 +1,46 @@
+﻿@model SmileTech.Models.Odontograma
+
+@{
+    ViewData["Title"] = "Nuevo Odontograma";
+    var pacientes = ViewBag.Pacientes as SelectList;
+}
+
+<h2 class="mb-3">Nuevo Odontograma</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PacienteId" class="form-label">Paciente</label>
+                    <select asp-for="PacienteId" class="form-select" asp-items="@pacientes">
+                        <option value="">— Seleccione —</option>
+                    </select>
+                    <span asp-validation-for="PacienteId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Fecha" class="form-label"></label>
+                    <input asp-for="Fecha" class="form-control" type="datetime-local" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observaciones" class="form-label"></label>
+                <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Guardar
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

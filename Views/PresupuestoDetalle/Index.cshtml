@@ -1,0 +1,157 @@
+﻿@model IEnumerable<SmileTech.Models.PresupuestoDetalle>
+
+@{
+    ViewData["Title"] = "Detalle de presupuesto";
+    var presupuesto = ViewBag.Presupuesto;
+    int presupuestoId = presupuesto?.Id ?? 0;
+    decimal totalCalculado = Model?.Sum(x => x.Subtotal) ?? 0m;
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">
+                <i class="bi bi-receipt-cutoff me-2"></i>Detalle del presupuesto #@presupuestoId
+            </h2>
+            <p class="text-muted mb-0">
+                @if (presupuesto != null)
+                {
+                    <span>
+                        Estado: <strong>@presupuesto.Estado</strong> ·
+                        Fecha: <strong>@(((DateTime)presupuesto.Fecha).ToString("dd/MM/yyyy"))</strong>
+                    </span>
+                }
+                else
+                {
+                    <span>Ítems y tratamientos incluidos en el presupuesto</span>
+                }
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="Presupuesto" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Volver a presupuestos
+            </a>
+            <a asp-action="Create" asp-route-presupuestoId="@presupuestoId" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i>Agregar ítem
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Ítems registrados</div>
+                    <h3 class="fw-bold mb-0">@(Model?.Count() ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total en presupuesto</div>
+                    <h3 class="fw-bold text-primary mb-0">
+                        S/ @(((decimal?)presupuesto?.Total ?? totalCalculado).ToString("N2"))
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Suma de subtotales</div>
+                    <h3 class="fw-bold text-success mb-0">S/ @totalCalculado.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4" style="width: 70px;">#</th>
+                            <th>Descripción</th>
+                            <th class="text-center" style="width: 110px;">Cantidad</th>
+                            <th class="text-end" style="width: 140px;">P. Unitario</th>
+                            <th class="text-end" style="width: 140px;">Subtotal</th>
+                            <th class="text-center" style="width: 190px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            int idx = 1;
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">@idx</td>
+                                    <td>
+                                        <div class="fw-semibold">@item.Descripcion</div>
+                                        @if (item.TratamientoId.HasValue)
+                                        {
+                                            <small class="text-muted">Tratamiento ID: #@item.TratamientoId</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">Ítem manual</small>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border px-3 py-2">@item.Cantidad</span>
+                                    </td>
+                                    <td class="text-end">S/ @item.PrecioUnitario.ToString("N2")</td>
+                                    <td class="text-end fw-bold text-success">S/ @item.Subtotal.ToString("N2")</td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Editar">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                idx++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="bi bi-inbox text-muted fs-1 d-block mb-2"></i>
+                                    <h6 class="text-muted">Este presupuesto aún no tiene detalles</h6>
+                                    <a asp-action="Create" asp-route-presupuestoId="@presupuestoId" class="btn btn-primary btn-sm mt-2">
+                                        <i class="bi bi-plus-circle me-1"></i>Agregar primer ítem
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

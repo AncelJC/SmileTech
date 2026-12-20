@@ -1,0 +1,82 @@
+﻿@model SmileTech.Models.HistoriaClinica
+
+@{
+    ViewData["Title"] = "Nueva Historia Clínica";
+    var pacientes = ViewBag.Pacientes as SelectList;
+    var odontologos = ViewBag.Odontologos as SelectList;
+}
+
+<h2 class="mb-3">Nueva Historia Clínica</h2>
+
+<div class="row">
+    <div class="col-md-9">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PacienteId" class="form-label">Paciente</label>
+                    <select asp-for="PacienteId" class="form-select" asp-items="@pacientes">
+                        <option value="">— Seleccione —</option>
+                    </select>
+                    <span asp-validation-for="PacienteId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Odontólogo</label>
+                    <select name="OdontologoId" class="form-select" asp-items="@odontologos">
+                        <option value="">— Seleccione —</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Fecha" class="form-label"></label>
+                    <input asp-for="Fecha" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CitaId" class="form-label">Cita (opcional)</label>
+                    <input asp-for="CitaId" class="form-control" type="number" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MotivoConsulta" class="form-label"></label>
+                <textarea asp-for="MotivoConsulta" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="MotivoConsulta" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Diagnostico" class="form-label"></label>
+                <textarea asp-for="Diagnostico" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Diagnostico" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TratamientoRealizado" class="form-label"></label>
+                <textarea asp-for="TratamientoRealizado" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observaciones" class="form-label"></label>
+                <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Recomendaciones" class="form-label"></label>
+                <textarea asp-for="Recomendaciones" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Guardar
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,38 @@
+﻿@model SmileTech.Models.Odontograma
+
+@{
+    ViewData["Title"] = "Eliminar Odontograma";
+}
+
+<h2 class="mb-3 text-danger">Eliminar Odontograma</h2>
+
+<div class="alert alert-warning">
+    ¿Estás seguro de que deseas eliminar este odontograma?
+    <strong>Se eliminarán también todas sus piezas dentales.</strong>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Odontograma #@Model.Id — @Model.Paciente?.Nombres</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Observaciones</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "—" : Model.Observaciones)</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <form asp-action="Delete" method="post" class="d-inline">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Confirmar eliminación
+            </button>
+        </form>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>

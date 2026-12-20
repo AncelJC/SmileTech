@@ -22,6 +22,17 @@ builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<MovimientoInventarioRepository>();
 builder.Services.AddScoped<MaterialRepository>();
 builder.Services.AddScoped<PresupuestoRepository>();
+builder.Services.AddScoped<PresupuestoDetalleRepository>();
+builder.Services.AddScoped<HistoriaClinicaRepository>();
+builder.Services.AddScoped<DetalleHistoriaRepository>();
+builder.Services.AddScoped<OdontogramaRepository>();
+builder.Services.AddScoped<PiezaDentalRepository>();
+builder.Services.AddScoped<AntecedenteMedicoRepository>();
+builder.Services.AddScoped<PagoRepository>();
+builder.Services.AddScoped<DetallePagoRepository>();
+
+builder.Services.AddScoped<HomeRepository>();
+
 
 // ---------- Servicios ----------
 builder.Services.AddHttpClient<OpenRouterChatService>();
@@ -87,7 +98,7 @@ app.UseStaticFiles();
 app.UseSession();
 app.UseRouting();
 
-app.UseAuthentication();   // 👈 CLAVE: antes de UseAuthorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

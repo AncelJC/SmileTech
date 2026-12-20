@@ -1,0 +1,159 @@
+﻿@model SmileTech.Models.HistoriaClinica
+
+@{
+    ViewData["Title"] = "Detalle de Historia Clínica";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        Historia Clínica #@Model.Id
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <small class="text-muted">Paciente</small>
+                            <h5 class="fw-bold">@(Model.Paciente?.Nombres ?? $"Paciente #{Model.PacienteId}")</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Fecha</small>
+                            <h5>@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Odontólogo</small>
+                            <h5>@Model.NombreOdontologo</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Cita</small>
+                            <h5>@(Model.CitaId.HasValue ? $"#{Model.CitaId}" : "—")</h5>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h5 class="fw-semibold">Motivo de consulta</h5>
+                    <p>@(string.IsNullOrWhiteSpace(Model.MotivoConsulta) ? "—" : Model.MotivoConsulta)</p>
+
+                    <h5 class="fw-semibold">Diagnóstico</h5>
+                    <p>@(string.IsNullOrWhiteSpace(Model.Diagnostico) ? "—" : Model.Diagnostico)</p>
+
+                    <h5 class="fw-semibold">Tratamiento realizado</h5>
+                    <p>@(string.IsNullOrWhiteSpace(Model.TratamientoRealizado) ? "—" : Model.TratamientoRealizado)</p>
+
+                    <h5 class="fw-semibold">Observaciones</h5>
+                    <p>@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "—" : Model.Observaciones)</p>
+
+                    <h5 class="fw-semibold">Recomendaciones</h5>
+                    <p>@(string.IsNullOrWhiteSpace(Model.Recomendaciones) ? "—" : Model.Recomendaciones)</p>
+
+                    <hr class="my-4" />
+
+                    <!-- SECCIÓN DE DETALLES -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-ul"></i> Detalles
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <a asp-controller="DetalleHistoria"
+                               asp-action="Create"
+                               asp-route-historiaId="@Model.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-plus-circle"></i> Agregar Detalle
+                            </a>
+                            <a asp-controller="DetalleHistoria"
+                               asp-action="Index"
+                               asp-route-historiaId="@Model.Id"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-gear"></i> Gestionar Detalles
+                            </a>
+                        </div>
+                    </div>
+
+                    @if (Model.Detalles == null || !Model.Detalles.Any())
+                    {
+                        <div class="alert alert-light border text-center text-muted">
+                            <i class="bi bi-inbox"></i>
+                            Esta historia clínica no tiene detalles.
+                            <a asp-controller="DetalleHistoria"
+                               asp-action="Create"
+                               asp-route-historiaId="@Model.Id"
+                               class="alert-link">Agregar el primero</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Procedimiento</th>
+                                        <th>Pieza dental</th>
+                                        <th>Observación</th>
+                                        <th class="text-end">Precio</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var d in Model.Detalles)
+                                    {
+                                        <tr>
+                                            <td>@d.Id</td>
+                                            <td>@d.Procedimiento</td>
+                                            <td>@(string.IsNullOrEmpty(d.PiezaDental) ? "—" : d.PiezaDental)</td>
+                                            <td>@(string.IsNullOrEmpty(d.Observacion) ? "—" : d.Observacion)</td>
+                                            <td class="text-end">S/ @d.Precio.ToString("N2")</td>
+                                            <td class="text-center">
+                                                <a asp-controller="DetalleHistoria" asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-warning">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a asp-controller="DetalleHistoria" asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-secondary">
+                                        <td colspan="4" class="text-end fw-bold">Total</td>
+                                        <td class="text-end fw-bold">S/ @Model.Detalles.Sum(d => d.Precio).ToString("N2")</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Regresar
+                        </a>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                            <a asp-controller="DetalleHistoria"
+                               asp-action="Index"
+                               asp-route-historiaId="@Model.Id"
+                               class="btn btn-primary">
+                                <i class="bi bi-list-ul"></i> Gestionar Detalles
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

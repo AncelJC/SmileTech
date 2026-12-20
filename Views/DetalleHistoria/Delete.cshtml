@@ -1,0 +1,44 @@
+﻿@model SmileTech.Models.DetalleHistoria
+
+@{
+    ViewData["Title"] = "Eliminar Detalle";
+    var historia = ViewBag.Historia as SmileTech.Models.HistoriaClinica;
+}
+
+<h2 class="mb-3 text-danger">Eliminar Detalle</h2>
+
+<div class="alert alert-warning">
+    ¿Estás seguro de que deseas eliminar este detalle?
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Detalle #@Model.Id — Historia #@historia.Id</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Procedimiento</dt>
+            <dd class="col-sm-9">@Model.Procedimiento</dd>
+
+            <dt class="col-sm-3">Pieza dental</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.PiezaDental) ? "—" : Model.PiezaDental)</dd>
+
+            <dt class="col-sm-3">Observación</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Observacion) ? "—" : Model.Observacion)</dd>
+
+            <dt class="col-sm-3">Precio</dt>
+            <dd class="col-sm-9"><strong>S/ @Model.Precio.ToString("N2")</strong></dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <form asp-action="Delete" method="post" class="d-inline">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Confirmar eliminación
+            </button>
+        </form>
+        <a asp-action="Index" asp-route-historiaId="@Model.HistoriaClinicaId" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>

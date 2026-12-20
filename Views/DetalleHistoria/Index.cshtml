@@ -1,0 +1,73 @@
+﻿@model IEnumerable<SmileTech.Models.DetalleHistoria>
+
+@{
+    ViewData["Title"] = "Detalles de Historia Clínica";
+    var historia = ViewBag.Historia as SmileTech.Models.HistoriaClinica;
+}
+
+<h2 class="mb-3">Detalles de la Historia Clínica #@historia.Id</h2>
+<p class="text-muted">Paciente: <strong>@historia.Paciente?.Nombres</strong></p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <a asp-action="Create" asp-route-historiaId="@historia.Id" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Agregar Detalle
+    </a>
+    <a asp-controller="HistoriaClinica" asp-action="Details" asp-route-id="@historia.Id" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver a la Historia
+    </a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Procedimiento</th>
+            <th>Pieza Dental</th>
+            <th>Observación</th>
+            <th class="text-end">Precio</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted">No hay detalles registrados.</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Procedimiento</td>
+                    <td>@(string.IsNullOrEmpty(item.PiezaDental) ? "—" : item.PiezaDental)</td>
+                    <td>@(string.IsNullOrEmpty(item.Observacion) ? "—" : item.Observacion)</td>
+                    <td class="text-end">S/ @item.Precio.ToString("N2")</td>
+                    <td class="text-center">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+    <tfoot>
+        <tr class="table-secondary">
+            <td colspan="4" class="text-end fw-bold">Total</td>
+            <td class="text-end fw-bold">S/ @Model.Sum(d => d.Precio).ToString("N2")</td>
+            <td></td>
+        </tr>
+    </tfoot>
+</table>

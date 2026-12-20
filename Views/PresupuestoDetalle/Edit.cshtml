@@ -1,0 +1,150 @@
+﻿@model SmileTech.Models.PresupuestoDetalle
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Editar detalle";
+    var tratamientos = ViewBag.TratamientosList as IEnumerable<SmileTech.Models.Tratamiento>
+        ?? Enumerable.Empty<SmileTech.Models.Tratamiento>();
+    var preciosJson = JsonSerializer.Serialize(
+        tratamientos.ToDictionary(t => t.Id, t => new { t.Nombre, t.Precio })
+    );
+}
+
+<div class="container py-4" style="max-width: 760px;">
+    <div class="mb-4">
+        <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-pencil-square me-2"></i>Editar detalle #@Model.Id
+        </h2>
+        <p class="text-muted mb-0">Presupuesto #@Model.PresupuestoId</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="PresupuestoId" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="TratamientoId" class="form-label fw-semibold">Tratamiento (opcional)</label>
+                    <select asp-for="TratamientoId"
+                            asp-items="ViewBag.Tratamientos"
+                            id="TratamientoId"
+                            class="form-select">
+                        <option value="">-- Ítem personalizado / Sin tratamiento --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Descripcion" class="form-label fw-semibold">Descripción</label>
+                    <input asp-for="Descripcion" id="Descripcion" class="form-control" />
+                    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Cantidad" class="form-label fw-semibold">Cantidad</label>
+                        <input asp-for="Cantidad" id="Cantidad" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="Cantidad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PrecioUnitario" class="form-label fw-semibold">Precio unitario (S/)</label>
+                        <input asp-for="PrecioUnitario" id="PrecioUnitario" type="number" step="0.01" min="0" class="form-control" />
+                        <span asp-validation-for="PrecioUnitario" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Subtotal estimado</label>
+                        <input id="SubtotalPreview" type="text" class="form-control bg-light fw-bold text-success" readonly value="S/ @Model.Subtotal.ToString("N2")" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" asp-route-presupuestoId="@Model.PresupuestoId" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            const catalogo = @Html.Raw(preciosJson);
+
+            const ddl = document.getElementById("TratamientoId");
+            const desc = document.getElementById("Descripcion");
+            const cant = document.getElementById("Cantidad");
+            const precio = document.getElementById("PrecioUnitario");
+            const subtotal = document.getElementById("SubtotalPreview");
+
+            function recalcular() {
+
+                // Validar que los elementos existan y sean inputs
+                if (
+                    !(cant instanceof HTMLInputElement) ||
+                    !(precio instanceof HTMLInputElement) ||
+                    !(subtotal instanceof HTMLInputElement)
+                ) {
+                    return;
+                }
+
+                const cantidad = parseFloat(cant.value) || 0;
+                const precioUnitario = parseFloat(precio.value) || 0;
+
+                subtotal.value = "S/ " + (cantidad * precioUnitario).toFixed(2);
+            }
+
+            // Cuando se selecciona un tratamiento
+            if (ddl instanceof HTMLSelectElement) {
+
+                ddl.addEventListener("change", function () {
+
+                    if (
+                        !(desc instanceof HTMLInputElement) ||
+                        !(precio instanceof HTMLInputElement)
+                    ) {
+                        return;
+                    }
+
+                    const item = catalogo[ddl.value];
+
+                    if (!item) return;
+
+                    if (!desc.value.trim()) {
+                        desc.value = item.Nombre;
+                    }
+
+                    precio.value = Number(item.Precio).toFixed(2);
+
+                    recalcular();
+                });
+            }
+
+            // Recalcular cuando cambia la cantidad
+            if (cant instanceof HTMLInputElement) {
+                cant.addEventListener("input", recalcular);
+            }
+
+            // Recalcular cuando cambia el precio
+            if (precio instanceof HTMLInputElement) {
+                precio.addEventListener("input", recalcular);
+            }
+
+            // Calcular subtotal al cargar la vista
+            recalcular();
+
+        })();
+    </script>
+}
+}

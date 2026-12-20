@@ -1,0 +1,104 @@
+﻿@model IEnumerable<SmileTech.Models.HistoriaClinica>
+
+@{
+    ViewData["Title"] = "Historias Clínicas";
+    int currentPage = ViewBag.Page is int p ? p : 1;
+    int pageSize = ViewBag.PageSize is int ps ? ps : 5;
+    int total = ViewBag.Total is int t ? t : 0;
+    int totalPages = ViewBag.TotalPages is int tp ? tp : 1;
+    var items = Model ?? Enumerable.Empty<SmileTech.Models.HistoriaClinica>();
+}
+
+<h2 class="mb-3">Historias Clínicas</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nueva Historia Clínica
+    </a>
+</p>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Paciente</th>
+            <th>Fecha</th>
+            <th>Motivo de consulta</th>
+            <th>Diagnóstico</th>
+            <th>Odontólogo</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!items.Any())
+        {
+            <tr><td colspan="7" class="text-center text-muted">No hay historias clínicas registradas.</td></tr>
+        }
+        else
+        {
+            foreach (var item in items)
+            {
+                var nombrePaciente = item.Paciente != null
+                    ? $"{item.Paciente.Nombres} {item.Paciente.Apellidos}".Trim()
+                    : $"Paciente #{item.PacienteId}";
+
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@nombrePaciente</td>
+                    <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.MotivoConsulta</td>
+                    <td>@item.Diagnostico</td>
+                    <td>@item.NombreOdontologo</td>
+                    <td class="text-center">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Detalles">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                        <a asp-controller="DetalleHistoria"
+                           asp-action="Index"
+                           asp-route-historiaId="@item.Id"
+                           class="btn btn-sm btn-outline-primary"
+                           title="Gestionar Detalles">
+                            <i class="bi bi-list-ul"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Paginación de historias clínicas">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-pageSize="@pageSize">Anterior</a>
+            </li>
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a>
+                </li>
+            }
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-pageSize="@pageSize">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<p class="text-muted small">Mostrando página @currentPage de @totalPages — Total: @total historias</p>

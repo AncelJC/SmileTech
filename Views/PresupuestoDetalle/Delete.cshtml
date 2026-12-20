@@ -1,0 +1,50 @@
+﻿@model SmileTech.Models.PresupuestoDetalle
+
+@{
+    ViewData["Title"] = "Eliminar detalle";
+    var presupuesto = ViewBag.Presupuesto;
+}
+
+<div class="container py-4" style="max-width: 640px;">
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-2"></i>
+                <div>
+                    <h4 class="fw-bold mb-0">Confirmar eliminación</h4>
+                    <small class="text-muted">Presupuesto #@Model.PresupuestoId · Se recalculará el total automáticamente</small>
+                </div>
+            </div>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-4 text-muted">Descripción</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.Descripcion</dd>
+
+                <dt class="col-sm-4 text-muted">Cantidad</dt>
+                <dd class="col-sm-8">@Model.Cantidad</dd>
+
+                <dt class="col-sm-4 text-muted">Precio unitario</dt>
+                <dd class="col-sm-8">S/ @Model.PrecioUnitario.ToString("N2")</dd>
+
+                <dt class="col-sm-4 text-muted">Subtotal</dt>
+                <dd class="col-sm-8 fw-bold text-danger">S/ @Model.Subtotal.ToString("N2")</dd>
+
+                @if (presupuesto != null)
+                {
+                    <dt class="col-sm-4 text-muted">Estado presupuesto</dt>
+                    <dd class="col-sm-8">@presupuesto.Estado</dd>
+                }
+            </dl>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-end gap-2">
+                @Html.AntiForgeryToken()
+                <a asp-action="Index" asp-route-presupuestoId="@Model.PresupuestoId" class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>Eliminar detalle
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
