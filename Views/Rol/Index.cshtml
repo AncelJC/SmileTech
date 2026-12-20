@@ -1,0 +1,105 @@
+﻿@model IEnumerable<SmileTech.Models.Rol>
+
+@{
+    ViewData["Title"] = "Roles";
+    var roles = Model ?? Enumerable.Empty<SmileTech.Models.Rol>();
+    int paginaActual = ViewBag.Page is int p ? p : 1;
+    int pageSize = ViewBag.PageSize is int ps ? ps : 5;
+    int total = ViewBag.Total is int t ? t : 0;
+    int totalPages = ViewBag.TotalPages is int tp ? tp : 1;
+}
+
+<h2 class="mb-3">Roles</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo Rol
+    </a>
+</p>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!roles.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">No hay roles registrados.</td></tr>
+        }
+        else
+        {
+            foreach (var item in roles)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td><strong>@item.Nombre</strong></td>
+                    <td>@(string.IsNullOrEmpty(item.Descripcion) ? "—" : item.Descripcion)</td>
+                    <td class="text-center">
+                        @if (item.Activo)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Detalles">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual - 1)" asp-route-pageSize="@pageSize">Anterior</a>
+            </li>
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == paginaActual ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a>
+                </li>
+            }
+            <li class="page-item @(paginaActual >= totalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual + 1)" asp-route-pageSize="@pageSize">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<p class="text-muted small">Mostrando página @paginaActual de @totalPages — Total: @total roles</p>

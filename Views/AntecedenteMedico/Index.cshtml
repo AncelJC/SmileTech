@@ -1,204 +1,142 @@
-﻿@model SmileTech.Models.AntecedenteMedico
+﻿@model SmileTech.Models.AntecedenteMedico?
+@using SmileTech.Models
 
 @{
-    ViewData["Title"] = "Antecedentes Médicos";
-    var paciente = ViewBag.Paciente as SmileTech.Models.Paciente;
+    ViewData["Title"] = "Antecedente Médico";
+    var paciente = ViewBag.Paciente as Paciente;
+    var pacienteId = paciente?.Id ?? Model?.PacienteId ?? 0;
+
+    var nombrePaciente = paciente != null
+        ? $"{paciente.GetType().GetProperty("Nombres")?.GetValue(paciente)} {paciente.GetType().GetProperty("Apellidos")?.GetValue(paciente)}".Trim()
+        : $"Paciente #{pacienteId}";
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-info text-white py-3 d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">
-                        <i class="bi bi-heart-pulse"></i>
-                        Antecedentes Médicos — @paciente.Nombres @paciente.Apellidos
-                    </h4>
-                </div>
-
-                <div class="card-body p-4">
-
-                    @if (TempData["Success"] != null)
-                    {
-                        <div class="alert alert-success alert-dismissible fade show">
-                            @TempData["Success"]
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    }
-                    @if (TempData["Error"] != null)
-                    {
-                        <div class="alert alert-danger alert-dismissible fade show">
-                            @TempData["Error"]
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    }
-
-                    @if (Model == null)
-                    {
-                        <div class="alert alert-light border text-center text-muted">
-                            <i class="bi bi-clipboard-x"></i>
-                            Este paciente no tiene antecedentes médicos registrados.
-                            <a asp-action="Guardar" asp-route-pacienteId="@paciente.Id" class="alert-link">
-                                Registrar ahora
-                            </a>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="row g-3">
-
-                            <!-- Alergias -->
-                            <div class="col-md-6">
-                                <div class="border rounded p-3 @(Model.Alergias ? "border-danger bg-danger-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Alergias</span>
-                                        <span class="badge @(Model.Alergias ? "bg-danger" : "bg-success")">
-                                            @(Model.Alergias ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                    @if (Model.Alergias && !string.IsNullOrWhiteSpace(Model.DetalleAlergias))
-                                    {
-                                        <small class="text-muted d-block mt-2">@Model.DetalleAlergias</small>
-                                    }
-                                </div>
-                            </div>
-
-                            <!-- Diabetes -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.Diabetes ? "border-warning bg-warning-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Diabetes</span>
-                                        <span class="badge @(Model.Diabetes ? "bg-warning text-dark" : "bg-success")">
-                                            @(Model.Diabetes ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Hipertensión -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.Hipertension ? "border-warning bg-warning-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Hipertensión</span>
-                                        <span class="badge @(Model.Hipertension ? "bg-warning text-dark" : "bg-success")">
-                                            @(Model.Hipertension ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Problemas cardíacos -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.ProblemasCardiacos ? "border-danger bg-danger-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Problemas cardíacos</span>
-                                        <span class="badge @(Model.ProblemasCardiacos ? "bg-danger" : "bg-success")">
-                                            @(Model.ProblemasCardiacos ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Embarazo -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.Embarazo ? "border-info bg-info-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Embarazo</span>
-                                        <span class="badge @(Model.Embarazo ? "bg-info text-dark" : "bg-success")">
-                                            @(Model.Embarazo ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Hemorragias -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.Hemorragias ? "border-danger bg-danger-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Hemorragias</span>
-                                        <span class="badge @(Model.Hemorragias ? "bg-danger" : "bg-success")">
-                                            @(Model.Hemorragias ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Fuma -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.Fuma ? "border-warning bg-warning-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Fuma</span>
-                                        <span class="badge @(Model.Fuma ? "bg-warning text-dark" : "bg-success")">
-                                            @(Model.Fuma ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Consume alcohol -->
-                            <div class="col-md-3">
-                                <div class="border rounded p-3 @(Model.ConsumeAlcohol ? "border-warning bg-warning-subtle" : "")">
-                                    <div class="d-flex justify-content-between">
-                                        <span class="fw-semibold">Consume alcohol</span>
-                                        <span class="badge @(Model.ConsumeAlcohol ? "bg-warning text-dark" : "bg-success")">
-                                            @(Model.ConsumeAlcohol ? "Sí" : "No")
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Medicamentos -->
-                            <div class="col-12">
-                                <label class="fw-semibold">Medicamentos actuales</label>
-                                <div class="bg-light rounded p-3">
-                                    @(string.IsNullOrWhiteSpace(Model.MedicamentosActuales) ? "—" : Model.MedicamentosActuales)
-                                </div>
-                            </div>
-
-                            <!-- Observaciones -->
-                            <div class="col-12">
-                                <label class="fw-semibold">Observaciones</label>
-                                <div class="bg-light rounded p-3">
-                                    @(string.IsNullOrWhiteSpace(Model.Observaciones) ? "—" : Model.Observaciones)
-                                </div>
-                            </div>
-
-                            <!-- Última actualización -->
-                            <div class="col-12">
-                                <small class="text-muted">
-                                    Última actualización: @Model.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")
-                                </small>
-                            </div>
-
-                        </div>
-
-                        <hr class="my-4" />
-
-                        <div class="d-flex justify-content-between">
-                            <a asp-controller="Paciente" asp-action="Index" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left"></i> Volver a Pacientes
-                            </a>
-                            <div class="d-flex gap-2">
-                                <a asp-action="Guardar" asp-route-pacienteId="@paciente.Id" class="btn btn-warning">
-                                    <i class="bi bi-pencil"></i> Editar
-                                </a>
-                                <form asp-action="Eliminar" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Eliminar los antecedentes médicos?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@Model.Id" />
-                                    <input type="hidden" name="pacienteId" value="@paciente.Id" />
-                                    <button type="submit" class="btn btn-danger">
-                                        <i class="bi bi-trash"></i> Eliminar
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    }
-
-                </div>
-            </div>
-
-        </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-0">Antecedente Médico</h2>
+        <small class="text-muted">Paciente: <strong>@nombrePaciente</strong> (ID: @pacienteId)</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Guardar" asp-route-pacienteId="@pacienteId" class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> @(Model == null ? "Registrar antecedente" : "Editar antecedente")
+        </a>
+        <a asp-controller="Paciente" asp-action="Index" class="btn btn-outline-secondary">
+            Volver a pacientes
+        </a>
     </div>
 </div>
+
+@if (TempData["Success"] is string okMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @okMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string errMsg)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (Model == null)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">Este paciente aún no tiene un antecedente médico registrado.</p>
+            <a asp-action="Guardar" asp-route-pacienteId="@pacienteId" class="btn btn-primary">
+                Registrar ahora
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-light fw-semibold">Condiciones médicas</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Alergias
+                        <span class="badge @(Model.Alergias ? "bg-danger" : "bg-secondary")">
+                            @(Model.Alergias ? "Sí" : "No")
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Diabetes
+                        <span class="badge @(Model.Diabetes ? "bg-warning text-dark" : "bg-secondary")">
+                            @(Model.Diabetes ? "Sí" : "No")
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Hipertensión
+                        <span class="badge @(Model.Hipertension ? "bg-warning text-dark" : "bg-secondary")">
+                            @(Model.Hipertension ? "Sí" : "No")
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Problemas cardíacos
+                        <span class="badge @(Model.ProblemasCardiacos ? "bg-danger" : "bg-secondary")">
+                            @(Model.ProblemasCardiacos ? "Sí" : "No")
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Embarazo
+                        <span class="badge @(Model.Embarazo ? "bg-info text-dark" : "bg-secondary")">
+                            @(Model.Embarazo ? "Sí" : "No")
+                        </span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Hemorragias
+                        <span class="badge @(Model.Hemorragias ? "bg-danger" : "bg-secondary")">
+                            @(Model.Hemorragias ? "Sí" : "No")
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-light fw-semibold">Hábitos y notas clínicas</div>
+                <div class="card-body">
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge @(Model.Fuma ? "bg-warning text-dark" : "bg-light text-dark border")">
+                            Fuma: @(Model.Fuma ? "Sí" : "No")
+                        </span>
+                        <span class="badge @(Model.ConsumeAlcohol ? "bg-warning text-dark" : "bg-light text-dark border")">
+                            Alcohol: @(Model.ConsumeAlcohol ? "Sí" : "No")
+                        </span>
+                    </div>
+
+                    <dl class="mb-0">
+                        <dt class="text-muted small">Detalle de alergias</dt>
+                        <dd class="mb-3">@(string.IsNullOrWhiteSpace(Model.DetalleAlergias) ? "—" : Model.DetalleAlergias)</dd>
+
+                        <dt class="text-muted small">Medicamentos actuales</dt>
+                        <dd class="mb-3">@(string.IsNullOrWhiteSpace(Model.MedicamentosActuales) ? "—" : Model.MedicamentosActuales)</dd>
+
+                        <dt class="text-muted small">Observaciones</dt>
+                        <dd class="mb-3">@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "—" : Model.Observaciones)</dd>
+
+                        <dt class="text-muted small">Última actualización</dt>
+                        <dd class="mb-0">@Model.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Eliminar" method="post" onsubmit="return confirm('¿Eliminar este antecedente médico?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="pacienteId" value="@Model.PacienteId" />
+        <button type="submit" class="btn btn-outline-danger">
+            <i class="bi bi-trash"></i> Eliminar antecedente
+        </button>
+    </form>
+}

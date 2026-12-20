@@ -1,120 +1,142 @@
 ﻿@model SmileTech.Models.AntecedenteMedico
+@using SmileTech.Models
 
 @{
-    ViewData["Title"] = "Guardar Antecedentes Médicos";
-    var paciente = ViewBag.Paciente as SmileTech.Models.Paciente;
-    bool esEdicion = Model.Id > 0;
+    var esEdicion = Model.Id > 0;
+    ViewData["Title"] = esEdicion ? "Editar Antecedente Médico" : "Registrar Antecedente Médico";
+    var paciente = ViewBag.Paciente as Paciente;
 }
 
-<h2 class="mb-3">
-    @(esEdicion ? "Editar" : "Registrar") Antecedentes Médicos
-</h2>
-<p class="text-muted">Paciente: <strong>@paciente.Nombres @paciente.Apellidos</strong></p>
-
-<div class="row">
-    <div class="col-md-10">
-        <form asp-action="Guardar" method="post">
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="PacienteId" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-            <div class="row g-3">
-
-                <!-- Alergias -->
-                <div class="col-md-12">
-                    <div class="form-check mb-2">
-                        <input asp-for="Alergias" class="form-check-input" id="AlergiasCheck" />
-                        <label asp-for="Alergias" class="form-check-label fw-semibold"></label>
-                    </div>
-                    <div id="detalleAlergiasDiv" style="display:@(Model.Alergias ? "block" : "none");">
-                        <label asp-for="DetalleAlergias" class="form-label"></label>
-                        <textarea asp-for="DetalleAlergias" class="form-control" rows="2"
-                                  placeholder="Especifique las alergias (medicamentos, látex, anestésicos, etc.)"></textarea>
-                    </div>
-                </div>
-
-                <!-- Enfermedades -->
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="Diabetes" class="form-check-input" />
-                        <label asp-for="Diabetes" class="form-check-label"></label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="Hipertension" class="form-check-input" />
-                        <label asp-for="Hipertension" class="form-check-label"></label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="ProblemasCardiacos" class="form-check-input" />
-                        <label asp-for="ProblemasCardiacos" class="form-check-label"></label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="Embarazo" class="form-check-input" />
-                        <label asp-for="Embarazo" class="form-check-label"></label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="Hemorragias" class="form-check-input" />
-                        <label asp-for="Hemorragias" class="form-check-label"></label>
-                    </div>
-                </div>
-
-                <!-- Hábitos -->
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="Fuma" class="form-check-input" />
-                        <label asp-for="Fuma" class="form-check-label"></label>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check">
-                        <input asp-for="ConsumeAlcohol" class="form-check-input" />
-                        <label asp-for="ConsumeAlcohol" class="form-check-label"></label>
-                    </div>
-                </div>
-
-                <!-- Medicamentos -->
-                <div class="col-12">
-                    <label asp-for="MedicamentosActuales" class="form-label"></label>
-                    <textarea asp-for="MedicamentosActuales" class="form-control" rows="2"
-                              placeholder="Liste los medicamentos que consume actualmente"></textarea>
-                </div>
-
-                <!-- Observaciones -->
-                <div class="col-12">
-                    <label asp-for="Observaciones" class="form-label"></label>
-                    <textarea asp-for="Observaciones" class="form-control" rows="2"
-                              placeholder="Observaciones adicionales"></textarea>
-                </div>
-
-            </div>
-
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save"></i> Guardar
-                </button>
-                <a asp-action="Index" asp-route-pacienteId="@Model.PacienteId" class="btn btn-secondary">
-                    <i class="bi bi-arrow-left"></i> Cancelar
-                </a>
-            </div>
-        </form>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <small class="text-muted">Paciente ID: <strong>@Model.PacienteId</strong></small>
     </div>
+    <a asp-action="Index" asp-route-pacienteId="@Model.PacienteId" class="btn btn-outline-secondary">
+        Volver
+    </a>
 </div>
+
+<form asp-action="Guardar" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="PacienteId" />
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">Condiciones médicas</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Alergias" class="form-check-input" />
+                        <label asp-for="Alergias" class="form-check-label">Alergias</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Diabetes" class="form-check-input" />
+                        <label asp-for="Diabetes" class="form-check-label">Diabetes</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Hipertension" class="form-check-input" />
+                        <label asp-for="Hipertension" class="form-check-label">Hipertensión</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="ProblemasCardiacos" class="form-check-input" />
+                        <label asp-for="ProblemasCardiacos" class="form-check-label">Problemas cardíacos</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Embarazo" class="form-check-input" />
+                        <label asp-for="Embarazo" class="form-check-label">Embarazo</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Hemorragias" class="form-check-input" />
+                        <label asp-for="Hemorragias" class="form-check-label">Hemorragias</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">Hábitos</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="form-check form-switch">
+                        <input asp-for="Fuma" class="form-check-input" />
+                        <label asp-for="Fuma" class="form-check-label">Fuma</label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-check form-switch">
+                        <input asp-for="ConsumeAlcohol" class="form-check-input" />
+                        <label asp-for="ConsumeAlcohol" class="form-check-label">Consume alcohol</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">Detalles y notas</div>
+        <div class="card-body">
+            <div class="mb-3" id="grupoDetalleAlergias">
+                <label asp-for="DetalleAlergias" class="form-label">Detalle de alergias</label>
+                <textarea asp-for="DetalleAlergias" class="form-control" rows="2"
+                          placeholder="Penicilina, anestésicos, látex..."></textarea>
+                <span asp-validation-for="DetalleAlergias" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MedicamentosActuales" class="form-label">Medicamentos actuales</label>
+                <textarea asp-for="MedicamentosActuales" class="form-control" rows="2"
+                          placeholder="Indique dosis o tratamientos vigentes..."></textarea>
+                <span asp-validation-for="MedicamentosActuales" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-0">
+                <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-lg"></i> Guardar antecedente
+        </button>
+        <a asp-action="Index" asp-route-pacienteId="@Model.PacienteId" class="btn btn-outline-secondary">
+            Cancelar
+        </a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const alergiasCheck = document.getElementById('AlergiasCheck');
-        const detalleDiv = document.getElementById('detalleAlergiasDiv');
+        (() => {
+            const chkAlergias = document.getElementById('Alergias');
+            const grupoDetalle = document.getElementById('grupoDetalleAlergias');
+            if (!(chkAlergias instanceof HTMLInputElement) || !grupoDetalle) return;
 
-        alergiasCheck.addEventListener('change', function () {
-            detalleDiv.style.display = this.checked ? 'block' : 'none';
-        });
+            const syncDetalle = () => {
+                grupoDetalle.classList.toggle('opacity-50', !chkAlergias.checked);
+            };
+
+            chkAlergias.addEventListener('change', syncDetalle);
+            syncDetalle();
+        })();
     </script>
 }

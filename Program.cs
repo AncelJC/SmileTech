@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SmileTech.Data;
+using SmileTech.Models;
 using SmileTech.Repositories;
 using SmileTech.Repository;
 using SmileTech.Services;
